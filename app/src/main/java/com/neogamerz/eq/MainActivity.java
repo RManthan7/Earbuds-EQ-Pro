@@ -1,0 +1,116 @@
+package com.neogamerz.eq;
+
+import android.Manifest;
+import android.annotation.SuppressLint;
+import android.app.Activity;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.PowerManager;
+import android.provider.Settings;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+
+public class MainActivity extends Activity {
+    private WebView webView;
+
+    @SuppressLint("SetJavaScriptEnabled")
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+
+        requestAppPermissions();
+        startBackgroundAudioService();
+
+        webView = new WebView(this);
+        WebSettings settings = webView.getSettings();
+        settings.setJavaScriptEnabled(true);
+        settings.setDomStorageEnabled(true);
+
+        webView.addJavascriptInterface(new AudioBridge(), "AndroidEQ");
+        webView.setWebViewClient(new WebViewClient());
+        webView.loadUrl("file:///android_asset/index.html");
+
+        setContentView(webView);
+    }
+
+    private void requestAppPermissions() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[] {
+                        Manifest.permission.POST_NOTIFICATIONS,
+                        Manifest.permission.BLUETOOTH_CONNECT
+                }, 10);
+            }
+        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            if (checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT) != PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[] { Manifest.permission.BLUETOOTH_CONNECT }, 10);
+            }
+        }
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+            if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
+                Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
+                intent.setData(Uri.parse("package:" + getPackageName()));
+                startActivity(intent);
+            }
+        }
+    }
+
+    private void startBackgroundAudioService() {
+        Intent serviceIntent = new Intent(this, AudioService.class);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent);
+        } else {
+            startService(serviceIntent);
+        }
+    }
+
+    public class AudioBridge {
+        @JavascriptInterface
+        public void setBandLevel(int bandIndex, int levelMb) {
+            if (AudioService.equalizer != null) {
+                short bands = AudioService.equalizer.getNumberOfBands();
+                if (bandIndex >= 0 && bandIndex < bands) {
+                    AudioService.equalizer.setBandLevel((short) bandIndex, (short) levelMb);
+                }
+            }
+        }
+
+        @JavascriptInterface
+        public void setBassBoost(int strength) {
+            if (AudioService.bassBoost != null && AudioService.bassBoost.getStrengthSupported()) {
+                AudioService.bassBoost.setStrength((short) Math.min(1000, Math.max(0, strength)));
+            }
+        }
+
+        @JavascriptInterface
+        public void setLoudness(int gainMb) {
+            if (AudioService.loudnessEnhancer != null) {
+                AudioService.loudnessEnhancer.setTargetGain(gainMb);
+            }
+        }
+
+        @JavascriptInterface
+        public void setVirtualizer(int strength) {
+            if (AudioService.virtualizer != null && AudioService.virtualizer.getStrengthSupported()) {
+                AudioService.virtualizer.setStrength((short) Math.min(1000, Math.max(0, strength)));
+            }
+        }
+
+        @JavascriptInterface
+        public void toggleMaster(boolean enabled) {
+            AudioService.setAllEnabled(enabled);
+        }
+
+        @JavascriptInterface
+        public String getBatteryInfo() {
+            return AudioService.getConnectedEarbudsInfo();
+        }
+    }
+}
