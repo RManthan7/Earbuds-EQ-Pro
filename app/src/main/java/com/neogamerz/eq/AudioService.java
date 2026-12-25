@@ -16,6 +16,7 @@ import android.media.audiofx.BassBoost;
 import android.media.audiofx.Equalizer;
 import android.media.audiofx.LoudnessEnhancer;
 import android.media.audiofx.Virtualizer;
+import android.net.Uri;
 import android.os.Build;
 import android.os.IBinder;
 import androidx.core.app.NotificationCompat;
@@ -35,7 +36,10 @@ public class AudioService extends Service {
     public static float leftBalance = 1.0f;
     public static float rightBalance = 1.0f;
     public static String channelMode = "stereo";
+
     private static Context appContext;
+    private static AudioService instance;
+    private final StereoMixerPlayer mixerPlayer = new StereoMixerPlayer();
 
     private final BroadcastReceiver btReceiver = new BroadcastReceiver() {
         @Override
@@ -47,6 +51,7 @@ public class AudioService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        instance = this;
         appContext = getApplicationContext();
         loadAudioPreferences();
         createNotificationChannel();
@@ -110,6 +115,18 @@ public class AudioService extends Service {
                         .apply();
             }
         } catch (Exception ignored) {
+        }
+    }
+
+    public static void playMixedAudio(Uri uri) {
+        if (instance != null && appContext != null && uri != null) {
+            instance.mixerPlayer.playUri(appContext, uri);
+        }
+    }
+
+    public static void stopMixedAudio() {
+        if (instance != null) {
+            instance.mixerPlayer.stop();
         }
     }
 
@@ -217,6 +234,10 @@ public class AudioService extends Service {
 
     @Override
     public void onDestroy() {
+        mixerPlayer.stop();
+        if (instance == this) {
+            instance = null;
+        }
         try {
             unregisterReceiver(btReceiver);
         } catch (Exception ignored) {
