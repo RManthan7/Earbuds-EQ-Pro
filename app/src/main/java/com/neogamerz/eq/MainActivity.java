@@ -117,12 +117,12 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setBalance(float left, float right) {
-            // TODO: AudioService mein L/R balance hook karo
+            AudioService.setBalance(left, right);
         }
 
         @JavascriptInterface
         public void setChannelMode(String mode) {
-            // TODO: "stereo" | "mono" | "reverse" handle karo
+            AudioService.setChannelMode(mode);
         }
     }
 }
