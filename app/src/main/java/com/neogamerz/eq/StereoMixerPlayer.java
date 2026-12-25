@@ -54,7 +54,8 @@ public class StereoMixerPlayer {
                     break;
                 }
             }
-            if (trackIndex < 0 || format == null) return;
+            if (trackIndex < 0 || format == null)
+                return;
 
             extractor.selectTrack(trackIndex);
             int sampleRate = format.getInteger(MediaFormat.KEY_SAMPLE_RATE);
@@ -68,8 +69,7 @@ public class StereoMixerPlayer {
             int minBuf = AudioTrack.getMinBufferSize(
                     sampleRate,
                     AudioFormat.CHANNEL_OUT_STEREO,
-                    AudioFormat.ENCODING_PCM_16BIT
-            );
+                    AudioFormat.ENCODING_PCM_16BIT);
 
             track = new AudioTrack.Builder()
                     .setAudioAttributes(new AudioAttributes.Builder()
@@ -116,14 +116,30 @@ public class StereoMixerPlayer {
                         track.write(mixed, 0, mixed.length);
                     }
                     codec.releaseOutputBuffer(outIdx, false);
-                    if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0) break;
+                    if ((info.flags & MediaCodec.BUFFER_FLAG_END_OF_STREAM) != 0)
+                        break;
                 }
             }
         } catch (Exception ignored) {
         } finally {
-            try { if (track != null) { track.stop(); track.release(); } } catch (Exception ignored) {}
-            try { if (codec != null) { codec.stop(); codec.release(); } } catch (Exception ignored) {}
-            try { extractor.release(); } catch (Exception ignored) {}
+            try {
+                if (track != null) {
+                    track.stop();
+                    track.release();
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                if (codec != null) {
+                    codec.stop();
+                    codec.release();
+                }
+            } catch (Exception ignored) {
+            }
+            try {
+                extractor.release();
+            } catch (Exception ignored) {
+            }
         }
     }
 
@@ -167,8 +183,10 @@ public class StereoMixerPlayer {
     }
 
     private static short clampShort(float v) {
-        if (v > 32767f) return 32767;
-        if (v < -32768f) return -32768;
+        if (v > 32767f)
+            return 32767;
+        if (v < -32768f)
+            return -32768;
         return (short) v;
     }
 
