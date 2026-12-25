@@ -16,6 +16,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
+    private static final int REQ_PICK_AUDIO = 42;
     private WebView webView;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -38,6 +39,22 @@ public class MainActivity extends Activity {
         webView.loadUrl("file:///android_asset/index.html");
 
         setContentView(webView);
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == REQ_PICK_AUDIO && resultCode == RESULT_OK && data != null) {
+            Uri uri = data.getData();
+            if (uri != null) {
+                try {
+                    getContentResolver().takePersistableUriPermission(
+                            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                } catch (Exception ignored) {
+                }
+                AudioService.playMixedAudio(uri);
+            }
+        }
     }
 
     private void requestAppPermissions() {
@@ -123,6 +140,30 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void setChannelMode(String mode) {
             AudioService.setChannelMode(mode);
+        }
+
+        @JavascriptInterface
+        public void pickTestAudio() {
+            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("audio/*");
+            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
+            startActivityForResult(intent, REQ_PICK_AUDIO);
+        }
+
+        @JavascriptInterface
+        public void stopTestAudio() {
+            AudioService.stopMixedAudio();
+        }
+
+        @JavascriptInterface
+        public void openSystemAudioSettings() {
+            try {
+                Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            } catch (Exception ignored) {
+            }
         }
     }
 }
