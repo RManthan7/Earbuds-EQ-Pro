@@ -11,6 +11,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.media.audiofx.BassBoost;
 import android.media.audiofx.Equalizer;
 import android.media.audiofx.LoudnessEnhancer;
@@ -23,11 +24,18 @@ import java.util.Set;
 
 public class AudioService extends Service {
     public static final String CHANNEL_ID = "EarbudsEQChannel";
+    private static final String PREFS_NAME = "EarbudsEQPrefs";
+
     public static Equalizer equalizer;
     public static BassBoost bassBoost;
     public static LoudnessEnhancer loudnessEnhancer;
     public static Virtualizer virtualizer;
     public static boolean isEnabled = true;
+
+    public static float leftBalance = 1.0f;
+    public static float rightBalance = 1.0f;
+    public static String channelMode = "stereo";
+    private static Context appContext;
 
     private final BroadcastReceiver btReceiver = new BroadcastReceiver() {
         @Override
@@ -39,6 +47,8 @@ public class AudioService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        appContext = getApplicationContext();
+        loadAudioPreferences();
         createNotificationChannel();
         initAudioEffects();
 
@@ -53,6 +63,54 @@ public class AudioService extends Service {
         }
 
         startForeground(101, buildNotification());
+    }
+
+    private void loadAudioPreferences() {
+        try {
+            if (appContext == null) return;
+            SharedPreferences sp = appContext.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+            leftBalance = sp.getFloat("left_balance", 1.0f);
+            rightBalance = sp.getFloat("right_balance", 1.0f);
+            channelMode = sanitizeMode(sp.getString("channel_mode", "stereo"));
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static String sanitizeMode(String mode) {
+        if (mode == null) return "stereo";
+        String clean = mode.trim().toLowerCase();
+        if ("mono".equals(clean) || "reverse".equals(clean) || "stereo".equals(clean)) {
+            return clean;
+        }
+        return "stereo";
+    }
+
+    public static void setBalance(float left, float right) {
+        leftBalance = Math.max(0f, Math.min(1f, left));
+        rightBalance = Math.max(0f, Math.min(1f, right));
+        try {
+            if (appContext != null) {
+                appContext.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putFloat("left_balance", leftBalance)
+                        .putFloat("right_balance", rightBalance)
+                        .apply();
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    public static void setChannelMode(String mode) {
+        channelMode = sanitizeMode(mode);
+        try {
+            if (appContext != null) {
+                appContext.getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
+                        .edit()
+                        .putString("channel_mode", channelMode)
+                        .apply();
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     private void initAudioEffects() {
