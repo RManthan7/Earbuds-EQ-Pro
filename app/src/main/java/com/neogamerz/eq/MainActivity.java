@@ -93,6 +93,9 @@ public class MainActivity extends Activity {
     public class AudioBridge {
         @JavascriptInterface
         public void setBandLevel(int bandIndex, int levelMb) {
+            if (bandIndex >= 0 && bandIndex < 5) {
+                AudioService.bandLevelsMb[bandIndex] = levelMb;
+            }
             if (AudioService.equalizer != null) {
                 short bands = AudioService.equalizer.getNumberOfBands();
                 if (bandIndex >= 0 && bandIndex < bands) {
@@ -103,13 +106,15 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setBassBoost(int strength) {
+            AudioService.bassStrength = Math.min(1000, Math.max(0, strength));
             if (AudioService.bassBoost != null && AudioService.bassBoost.getStrengthSupported()) {
-                AudioService.bassBoost.setStrength((short) Math.min(1000, Math.max(0, strength)));
+                AudioService.bassBoost.setStrength((short) AudioService.bassStrength);
             }
         }
 
         @JavascriptInterface
         public void setLoudness(int gainMb) {
+            AudioService.loudnessGainMb = gainMb;
             if (AudioService.loudnessEnhancer != null) {
                 AudioService.loudnessEnhancer.setTargetGain(gainMb);
             }
@@ -117,8 +122,9 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public void setVirtualizer(int strength) {
+            AudioService.virtualizerStrength = Math.min(1000, Math.max(0, strength));
             if (AudioService.virtualizer != null && AudioService.virtualizer.getStrengthSupported()) {
-                AudioService.virtualizer.setStrength((short) Math.min(1000, Math.max(0, strength)));
+                AudioService.virtualizer.setStrength((short) AudioService.virtualizerStrength);
             }
         }
 
@@ -130,6 +136,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getBatteryInfo() {
             return AudioService.getConnectedEarbudsInfo();
+        }
+
+        @JavascriptInterface
+        public String getDeviceStateJson() {
+            return AudioService.getDeviceStateJson();
+        }
+
+        @JavascriptInterface
+        public void saveDevicePreset(
+                String presetName,
+                int b0, int b1, int b2, int b3, int b4,
+                int bass, int loudness, int surround, int boostPct
+        ) {
+            AudioService.savePresetForCurrentDevice(
+                    presetName, b0, b1, b2, b3, b4, bass, loudness, surround, boostPct);
         }
 
         @JavascriptInterface
