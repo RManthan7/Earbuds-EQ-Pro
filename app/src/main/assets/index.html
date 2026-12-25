@@ -1,315 +1,448 @@
-<!DOCTYPE html><html class="dark" lang="en"><head><meta charset="utf-8"><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"><meta content="mobile_tab" name="shell-type"><link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin href="https://fonts.gstatic.com" rel="preconnect"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap" rel="stylesheet"><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{"colors":{"primary":"#dbfcff","on-surface":"#e5e2e1","error":"#ffb4ab","primary-fixed":"#7df4ff","on-secondary":"#002d6e","on-primary-fixed":"#002022","on-secondary-fixed":"#001945","surface-container-high":"#2a2a2a","surface-bright":"#393939","on-surface-variant":"#b9cacb","on-tertiary-fixed-variant":"#554500","on-tertiary":"#3b2f00","on-error-container":"#ffdad6","on-primary":"#00363a","surface-container-highest":"#353534","tertiary-container":"#fed639","error-container":"#93000a","primary-container":"#00f0ff","background":"#131313","on-secondary-fixed-variant":"#00429b","outline-variant":"#3b494b","on-tertiary-fixed":"#231b00","tertiary":"#fff5de","surface":"#131313","on-error":"#690005","on-background":"#e5e2e1","secondary":"#b0c6ff","secondary-fixed-dim":"#b0c6ff","surface-dim":"#131313","surface-variant":"#353534","on-primary-fixed-variant":"#004f54","surface-container-low":"#1c1b1b","surface-container":"#201f1f","inverse-surface":"#e5e2e1","tertiary-fixed":"#ffe179","surface-tint":"#00dbe9","secondary-container":"#0068ed","inverse-primary":"#006970","surface-container-lowest":"#0e0e0e","primary-fixed-dim":"#00dbe9","on-primary-container":"#006970","tertiary-fixed-dim":"#eac324","on-tertiary-container":"#715d00","outline":"#849495","on-secondary-container":"#f2f3ff","secondary-fixed":"#d9e2ff","inverse-on-surface":"#313030"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"space-xs":"0.25rem","margin":"1rem","space-md":"1rem","space-xl":"2rem","space-sm":"0.5rem","space-lg":"1.5rem","gutter":"1rem"},"fontFamily":{"headline-lg":["Space Grotesk"],"headline-md":["Space Grotesk"],"title-md":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"body-md":["Inter"],"headline-sm":["Space Grotesk"],"body-lg":["Inter"],"title-lg":["Inter"],"label-lg":["Inter"]},"fontSize":{"headline-lg":["32px",{"lineHeight":"40px","letterSpacing":"-0.02em","fontWeight":"700"}],"headline-md":["24px",{"lineHeight":"32px","letterSpacing":"-0.01em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"22px","fontWeight":"600"}],"label-md":["12px",{"lineHeight":"16px","letterSpacing":"0.03em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"16px","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"14px","letterSpacing":"0.04em","fontWeight":"500"}],"body-md":["14px",{"lineHeight":"20px","fontWeight":"400"}],"headline-sm":["20px",{"lineHeight":"28px","fontWeight":"600"}],"body-lg":["16px",{"lineHeight":"24px","fontWeight":"400"}],"title-lg":["18px",{"lineHeight":"24px","fontWeight":"600"}],"label-lg":["14px",{"lineHeight":"20px","letterSpacing":"0.02em","fontWeight":"600"}]}}}}</script><style>
-  html, body { min-height: 100dvh; background: #131313; }
-  .tab-content { transition: opacity 0.2s ease, transform 0.2s ease; }
-  .slider-track-active { box-shadow: 0 0 16px rgba(0,240,255,0.45); border-color: rgba(0,240,255,0.8) !important; }
-  .thumb-glow-active { transform: scale(1.22); box-shadow: 0 0 16px #00f0ff, 0 0 24px rgba(0,240,255,0.85) !important; }
-  .touch-action-none { touch-action: none; }
-</style></head><body class="bg-surface text-on-surface flex flex-col"><header class="fixed top-0 w-full z-30 bg-surface/80 backdrop-blur-xl pt-safe shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-16 px-margin flex items-center justify-between gap-3"><div class="flex items-center gap-2.5 min-w-0"><span class="text-primary-container shrink-0 flex items-center justify-center w-6 h-6" id="header-icon"><svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="10" x2="4" y2="14"></line><line x1="8" y1="6" x2="8" y2="18"></line><line x1="12" y1="3" x2="12" y2="21"></line><line x1="16" y1="7" x2="16" y2="17"></line><line x1="20" y1="10" x2="20" y2="14"></line></svg></span><span class="font-headline-sm text-headline-sm tracking-tight text-on-surface truncate" id="header-title">Equalizer</span></div><div class="flex items-center gap-2.5 shrink-0"><button aria-label="Refresh Device" class="w-10 h-10 rounded-full flex items-center justify-center text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors shrink-0 cursor-pointer" id="header-refresh-btn" type="button"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg></button><div class="w-9 h-9 rounded-full bg-primary flex items-center justify-center shrink-0"><svg class="w-4 h-4 text-on-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg></div></div></div></header><main class="flex flex-col relative w-full px-margin pt-20 pb-28 bg-surface min-h-[100dvh]" id="app-main"><div class="w-full relative" id="tab-container">
-<!-- 1. EQUALIZER TAB -->
-<div class="tab-content flex flex-col w-full gap-space-md opacity-100 block" id="tab-equalizer">
-<section class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-md">
-<div class="flex items-center justify-between gap-space-sm">
-<div class="flex items-center gap-space-sm min-w-0 flex-1">
-<div class="w-11 h-11 rounded-full bg-primary-container/15 flex items-center justify-center shrink-0 shadow-[0_0_14px_rgba(0,240,255,0.28)] text-primary-container" id="status-route-icon">
-<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline></svg>
-</div>
-<div class="flex flex-col min-w-0">
-<span class="font-label-sm text-label-sm text-primary-container uppercase tracking-wider truncate" id="status-route-label">Audio Ready</span>
-<span class="font-headline-sm text-headline-sm text-on-surface truncate" id="status-device-name">Phone / Earbuds</span>
-</div>
-</div>
-<div class="bg-surface-container-high border border-outline-variant/25 rounded-full px-3 py-1 flex items-center gap-1.5 shrink-0" id="status-battery-pill">
-<span class="font-label-sm text-label-sm text-on-surface font-semibold" id="status-battery-text">--%</span>
-</div>
-</div>
-<button aria-pressed="true" class="w-full bg-surface-container-high rounded-full p-2 pl-4 flex items-center justify-between transition-all shadow-[0_0_16px_rgba(0,240,255,0.22)] cursor-pointer" id="master-power-btn" type="button">
-<div class="flex items-center gap-space-sm">
-<span class="w-2.5 h-2.5 rounded-full bg-primary-container shadow-[0_0_8px_rgba(0,240,255,0.8)]" id="master-dot"></span>
-<span class="font-label-lg text-label-lg text-on-surface" id="master-label">Active in Background</span>
-</div>
-<div class="w-14 h-8 rounded-full bg-primary-container p-1 flex items-center justify-end transition-all" id="master-switch-track">
-<div class="w-6 h-6 rounded-full bg-on-primary-container shadow-sm"></div>
-</div>
-</button>
-</section>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Equalizer</title>
+  <style>
+    :root {
+      --bg: #131313;
+      --card: #201f1f;
+      --card-low: #1c1b1b;
+      --card-high: #2a2a2a;
+      --text: #e5e2e1;
+      --muted: #b9cacb;
+      --cyan: #00f0ff;
+      --cyan-dark: #00363a;
+      --err: #ffb4ab;
+      --border: rgba(132, 148, 149, 0.25);
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow-x: hidden;
+    }
+    svg { display: block; max-width: 100%; }
+    .hidden { display: none !important; }
 
-<section class="flex flex-col gap-space-sm">
-<div class="flex items-center justify-between px-1">
-<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Quick Presets</span>
-<span class="font-label-sm text-label-sm text-primary-container" id="active-preset-badge">Heavy Bass</span>
-</div>
-<div class="flex items-center gap-space-sm overflow-x-auto pb-1" id="presets-row">
-<button class="preset-chip shrink-0 px-4 py-2 rounded-full font-label-lg text-label-lg bg-secondary-container text-on-secondary-container transition-all cursor-pointer" data-preset="Heavy Bass" type="button">Heavy Bass</button>
-<button class="preset-chip shrink-0 px-4 py-2 rounded-full font-label-lg text-label-lg bg-surface-container text-on-surface-variant transition-all cursor-pointer" data-preset="Movie &amp; Dialogues" type="button">Movie &amp; Dialogues</button>
-<button class="preset-chip shrink-0 px-4 py-2 rounded-full font-label-lg text-label-lg bg-surface-container text-on-surface-variant transition-all cursor-pointer" data-preset="Gaming Footsteps" type="button">Gaming Footsteps</button>
-<button class="preset-chip shrink-0 px-4 py-2 rounded-full font-label-lg text-label-lg bg-surface-container text-on-surface-variant transition-all cursor-pointer" data-preset="Vocal Boost" type="button">Vocal Boost</button>
-<button class="preset-chip shrink-0 px-4 py-2 rounded-full font-label-lg text-label-lg bg-surface-container text-on-surface-variant transition-all cursor-pointer" data-preset="Custom" type="button">Custom</button>
-</div>
-</section>
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 60px;
+      padding: 0 16px;
+      background: rgba(19, 19, 19, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      z-index: 30;
+    }
+    .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .hdr-left svg { width: 22px; height: 22px; color: var(--cyan); flex-shrink: 0; }
+    .hdr-title { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-btn {
+      width: 38px; height: 38px; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--card-high); color: var(--text);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .hdr-btn svg { width: 18px; height: 18px; }
 
-<section class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-md">
-<div class="flex items-center justify-between">
-<h2 class="font-title-lg text-title-lg text-on-surface">5-Band Equalizer</h2>
-<button class="font-label-sm text-label-sm text-primary-container bg-primary-container/10 px-2.5 py-1 rounded-full cursor-pointer border border-primary-container/20" id="eq-reset-btn" type="button">0dB Center</button>
-</div>
-<div class="grid grid-cols-5 gap-2 pt-1 select-none" id="eq-bands-grid"></div>
-</section>
+    main {
+      padding: 76px 16px 96px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .icon-badge {
+      width: 40px; height: 40px; border-radius: 999px;
+      background: rgba(0, 240, 255, 0.14); color: var(--cyan);
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .icon-badge svg { width: 20px; height: 20px; }
+    .route-sub { font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--cyan); font-weight: 600; }
+    .route-name { font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill {
+      background: var(--card-high); border: 1px solid var(--border);
+      border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; white-space: nowrap;
+    }
 
-<section class="flex flex-col gap-space-sm">
-<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider px-1">Sound Enhancers</span>
-<div class="bg-surface-container rounded-xl p-space-md shadow-md flex items-center justify-between gap-space-md" data-knob="bass" data-value="65">
-<div class="flex flex-col gap-1 min-w-0">
-<span class="font-title-md text-title-md text-on-surface truncate">Bass Boost</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Adds deep thump to music &amp; beats</span>
-<div class="flex items-center gap-3 mt-1.5">
-<button class="knob-dec w-9 h-8 rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface flex items-center justify-center cursor-pointer" type="button">-</button>
-<button class="knob-inc w-9 h-8 rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface flex items-center justify-center cursor-pointer" type="button">+</button>
-</div>
-</div>
-<div class="relative w-20 h-20 shrink-0 flex items-center justify-center cursor-pointer select-none knob-interactive-gauge">
-<svg class="w-full h-full -rotate-[225deg] pointer-events-none" viewBox="0 0 80 80"><circle cx="40" cy="40" fill="none" r="32" stroke="#2a2a2a" stroke-dasharray="150.8 201.06" stroke-linecap="round" stroke-width="6"></circle><circle class="knob-arc" cx="40" cy="40" fill="none" r="32" stroke="#00f0ff" stroke-dasharray="98 201.06" stroke-linecap="round" stroke-width="6"></circle></svg>
-<div class="absolute inset-2.5 rounded-full bg-surface-container-high flex items-center justify-center pointer-events-none"><span class="knob-readout font-headline-sm text-headline-sm text-primary-container">65%</span></div>
-</div>
-</div>
+    .master-btn {
+      width: 100%; border: 1px solid rgba(0, 240, 255, 0.35);
+      background: var(--card-high); color: var(--text);
+      border-radius: 999px; padding: 8px 10px 8px 16px;
+      display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .master-left { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+    .dot { width: 9px; height: 9px; border-radius: 999px; background: var(--cyan); }
+    .switch-track {
+      width: 50px; height: 28px; border-radius: 999px; background: var(--cyan);
+      padding: 3px; display: flex; align-items: center; justify-content: flex-end;
+    }
+    .switch-track.off { background: #3a3a3a; justify-content: flex-start; }
+    .switch-thumb { width: 22px; height: 22px; border-radius: 999px; background: var(--cyan-dark); }
 
-<div class="bg-surface-container rounded-xl p-space-md shadow-md flex items-center justify-between gap-space-md" data-knob="loudness" data-value="40">
-<div class="flex flex-col gap-1 min-w-0">
-<span class="font-title-md text-title-md text-on-surface truncate">Loudness Enhancer</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Makes low-volume videos louder</span>
-<div class="flex items-center gap-3 mt-1.5">
-<button class="knob-dec w-9 h-8 rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface flex items-center justify-center cursor-pointer" type="button">-</button>
-<button class="knob-inc w-9 h-8 rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface flex items-center justify-center cursor-pointer" type="button">+</button>
-</div>
-</div>
-<div class="relative w-20 h-20 shrink-0 flex items-center justify-center cursor-pointer select-none knob-interactive-gauge">
-<svg class="w-full h-full -rotate-[225deg] pointer-events-none" viewBox="0 0 80 80"><circle cx="40" cy="40" fill="none" r="32" stroke="#2a2a2a" stroke-dasharray="150.8 201.06" stroke-linecap="round" stroke-width="6"></circle><circle class="knob-arc" cx="40" cy="40" fill="none" r="32" stroke="#00f0ff" stroke-dasharray="60.3 201.06" stroke-linecap="round" stroke-width="6"></circle></svg>
-<div class="absolute inset-2.5 rounded-full bg-surface-container-high flex items-center justify-center pointer-events-none"><span class="knob-readout font-headline-sm text-headline-sm text-primary-container">40%</span></div>
-</div>
-</div>
+    .sec-label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+    .presets { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+    .chip {
+      border: 1px solid var(--border); background: var(--card); color: var(--muted);
+      border-radius: 999px; padding: 8px 14px; font-size: 13px; font-weight: 600; white-space: nowrap; cursor: pointer;
+    }
+    .chip.active { background: var(--cyan); color: var(--cyan-dark); border-color: var(--cyan); }
 
-<div class="bg-surface-container rounded-xl p-space-md shadow-md flex items-center justify-between gap-space-md" data-knob="surround" data-value="50">
-<div class="flex flex-col gap-1 min-w-0">
-<span class="font-title-md text-title-md text-on-surface truncate">3D Surround</span>
-<span class="font-body-sm text-body-sm text-on-surface-variant">Wide cinema-like soundstage</span>
-<div class="flex items-center gap-3 mt-1.5">
-<button class="knob-dec w-9 h-8 rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface flex items-center justify-center cursor-pointer" type="button">-</button>
-<button class="knob-inc w-9 h-8 rounded-lg bg-surface-container-high border border-outline-variant/30 text-on-surface flex items-center justify-center cursor-pointer" type="button">+</button>
-</div>
-</div>
-<div class="relative w-20 h-20 shrink-0 flex items-center justify-center cursor-pointer select-none knob-interactive-gauge">
-<svg class="w-full h-full -rotate-[225deg] pointer-events-none" viewBox="0 0 80 80"><circle cx="40" cy="40" fill="none" r="32" stroke="#2a2a2a" stroke-dasharray="150.8 201.06" stroke-linecap="round" stroke-width="6"></circle><circle class="knob-arc" cx="40" cy="40" fill="none" r="32" stroke="#00f0ff" stroke-dasharray="75.4 201.06" stroke-linecap="round" stroke-width="6"></circle></svg>
-<div class="absolute inset-2.5 rounded-full bg-surface-container-high flex items-center justify-center pointer-events-none"><span class="knob-readout font-headline-sm text-headline-sm text-primary-container">50%</span></div>
-</div>
-</div>
-</section>
-</div>
+    .reset-btn {
+      border: 1px solid rgba(0, 240, 255, 0.3); background: rgba(0, 240, 255, 0.12);
+      color: var(--cyan); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .eq-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .eq-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .eq-val { font-size: 12px; font-weight: 700; color: var(--cyan); }
+    .eq-track {
+      position: relative; width: 34px; height: 136px; border-radius: 999px;
+      background: var(--card-low); border: 1px solid var(--border); touch-action: none; cursor: pointer;
+    }
+    .eq-fill {
+      position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
+      width: 8px; border-radius: 999px; background: var(--cyan);
+    }
+    .eq-thumb {
+      position: absolute; left: 50%; transform: translateX(-50%);
+      width: 20px; height: 20px; border-radius: 999px; background: #dbfcff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.7); pointer-events: none;
+    }
+    .eq-name { font-size: 11px; text-align: center; line-height: 1.2; }
+    .eq-hz { font-size: 10px; color: var(--muted); }
 
-<!-- 2. BOOSTER TAB -->
-<div class="tab-content flex flex-col w-full gap-space-md opacity-0 hidden" id="tab-booster">
-<section class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-space-md">
-<div class="flex items-center justify-between">
-<h2 class="font-title-lg text-title-lg text-on-surface">Master Boost</h2>
-<span class="font-headline-sm text-headline-sm text-primary-container" id="booster-val-display">125%</span>
-</div>
-<input class="w-full accent-[#00f0ff]" id="booster-slider" max="175" min="100" step="1" type="range" value="125">
-<div class="grid grid-cols-4 gap-2">
-<button class="boost-preset-btn py-2 rounded-lg bg-surface-container-high text-on-surface text-xs cursor-pointer" data-gain="100" type="button">100%</button>
-<button class="boost-preset-btn py-2 rounded-lg bg-primary-container text-on-primary-container text-xs font-semibold cursor-pointer" data-gain="125" type="button">125%</button>
-<button class="boost-preset-btn py-2 rounded-lg bg-surface-container-high text-on-surface text-xs cursor-pointer" data-gain="140" type="button">140%</button>
-<button class="boost-preset-btn py-2 rounded-lg bg-surface-container-high text-error text-xs cursor-pointer" data-gain="175" type="button">MAX</button>
-</div>
-</section>
-</div>
+    .knob-desc { font-size: 12px; color: var(--muted); }
+    .step-row { display: flex; gap: 8px; margin-top: 6px; }
+    .step-btn {
+      width: 38px; height: 32px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--card-high); color: var(--text); font-size: 16px; font-weight: 700; cursor: pointer;
+    }
+    .gauge { position: relative; width: 76px; height: 76px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+    .gauge svg { width: 76px; height: 76px; transform: rotate(-225deg); }
+    .gauge-val {
+      position: absolute; inset: 10px; border-radius: 999px; background: var(--card-high);
+      display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--cyan);
+    }
 
-<!-- 3. DEVICES TAB -->
-<div class="tab-content flex flex-col w-full gap-space-md opacity-0 hidden" id="tab-devices">
-<section class="bg-surface-container rounded-xl p-space-md shadow-md flex flex-col gap-3">
-<span class="font-label-sm text-label-sm text-primary-container uppercase">Active Output</span>
-<span class="font-headline-sm text-headline-sm text-on-surface" id="devices-route-info">Checking Bluetooth / AUX...</span>
-<button class="px-4 py-2 rounded-lg bg-primary-container text-on-primary font-label-md cursor-pointer w-fit" id="refresh-device-btn" type="button">Refresh Info</button>
-</section>
-</div>
-</div></main>
+    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    .gain-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .gain-btn {
+      border: 1px solid var(--border); background: var(--card-high); color: var(--text);
+      border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .gain-btn.active { background: var(--cyan); color: var(--cyan-dark); border-color: var(--cyan); }
+    .gain-btn.max { color: var(--err); }
 
-<nav class="fixed bottom-0 w-full z-30 pb-safe bg-surface/90 backdrop-blur-xl"><div class="flex justify-around items-center h-20 px-margin">
-<button class="tab-btn flex flex-col items-center justify-center gap-1 w-20 h-16 text-[#00f0ff] cursor-pointer" data-tab="equalizer" type="button"><span class="font-label-sm">Equalizer</span></button>
-<button class="tab-btn flex flex-col items-center justify-center gap-1 w-20 h-16 text-[#737373] cursor-pointer" data-tab="booster" type="button"><span class="font-label-sm">Booster</span></button>
-<button class="tab-btn flex flex-col items-center justify-center gap-1 w-20 h-16 text-[#737373] cursor-pointer" data-tab="devices" type="button"><span class="font-label-sm">Devices</span></button>
-</div></nav>
+    nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 68px;
+      background: rgba(19, 19, 19, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      z-index: 30;
+    }
+    .tab-btn {
+      border: none; background: transparent; color: #8c8c8c;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      font-size: 12px; font-weight: 600; cursor: pointer;
+    }
+    .tab-btn.active { color: var(--cyan); }
+    .tab-btn svg { width: 20px; height: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="hdr-left">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="4" y1="10" x2="4" y2="14"/><line x1="8" y1="6" x2="8" y2="18"/><line x1="12" y1="3" x2="12" y2="21"/><line x1="16" y1="7" x2="16" y2="17"/><line x1="20" y1="10" x2="20" y2="14"/>
+      </svg>
+      <span class="hdr-title" id="header-title">Equalizer</span>
+    </div>
+    <button class="hdr-btn" id="header-refresh-btn" type="button" aria-label="Refresh">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+      </svg>
+    </button>
+  </header>
 
-<script>
-(function () {
-  const bridge = window.AndroidEQ || null;
-  function callBridge(fn, ...args) {
-    if (!bridge || typeof bridge[fn] !== 'function') return undefined;
-    try { return bridge[fn](...args); } catch (e) { return undefined; }
-  }
+  <main>
+    <div id="tab-equalizer" class="tab-panel" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="card">
+        <div class="row-between">
+          <div class="row-left">
+            <div class="icon-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"/>
+              </svg>
+            </div>
+            <div style="min-width:0;">
+              <div class="route-sub" id="status-route-label">Audio Ready</div>
+              <div class="route-name" id="status-device-name">Phone / Earbuds</div>
+            </div>
+          </div>
+          <div class="pill" id="status-battery-text">--%</div>
+        </div>
 
-  // Build 5-band EQ UI safely
-  const bandsMeta = [
-    { name: 'Deep Bass', hz: '60Hz', sub: 'Sub-bass' },
-    { name: 'Punchy', hz: '230Hz', sub: 'Beats' },
-    { name: 'Vocals', hz: '910Hz', sub: 'Clarity' },
-    { name: 'Detail', hz: '3.6kHz', sub: 'Strings' },
-    { name: 'Treble', hz: '14kHz', sub: 'Air' }
-  ];
-  const grid = document.getElementById('eq-bands-grid');
-  bandsMeta.forEach((b, idx) => {
-    const col = document.createElement('div');
-    col.className = 'flex flex-col items-center gap-2';
-    col.innerHTML = `
-      <span class="eq-val font-label-sm text-primary-container font-semibold">+6dB</span>
-      <div class="eq-track touch-action-none relative w-10 h-36 bg-surface-container-lowest rounded-full flex items-center justify-center p-1 cursor-pointer border border-transparent">
-        <div class="w-1.5 h-full rounded-full bg-surface-container-high/60 pointer-events-none"></div>
-        <div class="eq-fill absolute bottom-1.5 w-2 rounded-full bg-primary-container pointer-events-none" style="height:75%"></div>
-        <div class="eq-thumb absolute w-5 h-5 rounded-full bg-primary pointer-events-none" style="bottom:calc(75% - 10px)"></div>
-      </div>
-      <div class="flex flex-col items-center text-center">
-        <span class="font-label-sm text-on-surface leading-tight">${b.name}</span>
-        <span class="font-body-sm text-on-surface-variant text-[10px]">${b.hz}</span>
-      </div>`;
-    grid.appendChild(col);
-  });
+        <button class="master-btn" id="master-power-btn" type="button">
+          <span class="master-left"><span class="dot" id="master-dot"></span><span id="master-label">Active in Background</span></span>
+          <span class="switch-track" id="master-switch-track"><span class="switch-thumb"></span></span>
+        </button>
+      </section>
 
-  const eqTracks = document.querySelectorAll('.eq-track');
-  const eqVals = document.querySelectorAll('.eq-val');
-  const eqFills = document.querySelectorAll('.eq-fill');
-  const eqThumbs = document.querySelectorAll('.eq-thumb');
-  const presetProfiles = {
-    'Heavy Bass': [6, 4, 0, 2, 3],
-    'Movie & Dialogues': [2, 1, 5, 4, 2],
-    'Gaming Footsteps': [-2, 0, 3, 6, 5],
-    'Vocal Boost': [-1, 1, 6, 4, 2],
-    'Custom': [0, 0, 0, 0, 0]
-  };
+      <section style="display:flex;flex-direction:column;gap:8px;">
+        <div class="row-between" style="padding:0 4px;">
+          <span class="sec-label">Quick Presets</span>
+          <span style="font-size:12px;color:var(--cyan);font-weight:600;" id="active-preset-badge">Heavy Bass</span>
+        </div>
+        <div class="presets" id="presets-row">
+          <button class="chip active" data-preset="Heavy Bass" type="button">Heavy Bass</button>
+          <button class="chip" data-preset="Movie & Dialogues" type="button">Movie & Dialogues</button>
+          <button class="chip" data-preset="Gaming Footsteps" type="button">Gaming Footsteps</button>
+          <button class="chip" data-preset="Vocal Boost" type="button">Vocal Boost</button>
+          <button class="chip" data-preset="Custom" type="button">Custom</button>
+        </div>
+      </section>
 
-  function updateBandUI(idx, db) {
-    const val = Math.max(-12, Math.min(12, Math.round(db)));
-    const pct = Math.max(7, Math.min(93, ((val + 12) / 24) * 100));
-    eqVals[idx].textContent = (val > 0 ? '+' : '') + val + 'dB';
-    eqFills[idx].style.height = pct + '%';
-    eqThumbs[idx].style.bottom = 'calc(' + pct + '% - 10px)';
-    callBridge('setBandLevel', idx, val * 100);
-  }
+      <section class="card">
+        <div class="row-between">
+          <span style="font-size:16px;font-weight:600;">5-Band Equalizer</span>
+          <button class="reset-btn" id="eq-reset-btn" type="button">0dB Center</button>
+        </div>
+        <div class="eq-grid" id="eq-bands-grid"></div>
+      </section>
 
-  eqTracks.forEach((track, idx) => {
-    let dragging = false;
-    const calcDb = (e) => {
-      const r = track.getBoundingClientRect();
-      const norm = Math.max(0, Math.min(1, (r.bottom - e.clientY) / r.height));
-      return Math.round(norm * 24 - 12);
+      <section style="display:flex;flex-direction:column;gap:10px;">
+        <span class="sec-label" style="padding:0 4px;">Sound Enhancers</span>
+        <div id="knobs-list" style="display:flex;flex-direction:column;gap:10px;"></div>
+      </section>
+    </div>
+
+    <div id="tab-booster" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="card">
+        <div class="row-between">
+          <span style="font-size:16px;font-weight:600;">Master Boost</span>
+          <span style="font-size:18px;font-weight:700;color:var(--cyan);" id="booster-val-display">125%</span>
+        </div>
+        <input id="booster-slider" type="range" min="100" max="175" step="1" value="125">
+        <div class="gain-grid">
+          <button class="gain-btn" data-gain="100" type="button">100%</button>
+          <button class="gain-btn active" data-gain="125" type="button">125%</button>
+          <button class="gain-btn" data-gain="140" type="button">140%</button>
+          <button class="gain-btn max" data-gain="175" type="button">MAX</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="tab-devices" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <section class="card">
+        <span class="route-sub">Active Output</span>
+        <div class="route-name" id="devices-route-info">Checking Bluetooth / AUX...</div>
+        <button class="reset-btn" id="refresh-device-btn" type="button" style="width:fit-content;">Refresh Info</button>
+      </section>
+    </div>
+  </main>
+
+  <nav>
+    <button class="tab-btn active" data-tab="equalizer" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="15" x2="6" y2="19"/><line x1="12" y1="5" x2="12" y2="19"/><line x1="18" y1="10" x2="18" y2="19"/></svg>
+      <span>Equalizer</span>
+    </button>
+    <button class="tab-btn" data-tab="booster" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+      <span>Booster</span>
+    </button>
+    <button class="tab-btn" data-tab="devices" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a4 4 0 0 1 8 0v4a2 2 0 0 1-2 2h-1v4"/><path d="M18 8a4 4 0 0 0-4-4"/><path d="M18 8v3a2 2 0 0 1-2 2h-1v5"/></svg>
+      <span>Devices</span>
+    </button>
+  </nav>
+
+  <script>
+  (function () {
+    const bridge = window.AndroidEQ || null;
+    function callBridge(fn, ...args) {
+      if (!bridge || typeof bridge[fn] !== 'function') return undefined;
+      try { return bridge[fn](...args); } catch (e) { return undefined; }
+    }
+
+    const bandsMeta = [
+      { name: 'Bass', hz: '60Hz' },
+      { name: 'Punch', hz: '230Hz' },
+      { name: 'Vocals', hz: '910Hz' },
+      { name: 'Detail', hz: '3.6kHz' },
+      { name: 'Treble', hz: '14kHz' }
+    ];
+    const eqGrid = document.getElementById('eq-bands-grid');
+    bandsMeta.forEach((b) => {
+      const col = document.createElement('div');
+      col.className = 'eq-col';
+      col.innerHTML =
+        '<span class="eq-val">+6dB</span>' +
+        '<div class="eq-track"><div class="eq-fill" style="height:75%"></div><div class="eq-thumb" style="bottom:calc(75% - 10px)"></div></div>' +
+        '<span class="eq-name">' + b.name + '</span><span class="eq-hz">' + b.hz + '</span>';
+      eqGrid.appendChild(col);
+    });
+
+    const knobsMeta = [
+      { key: 'bass', title: 'Bass Boost', desc: 'Adds deep thump to music & beats', val: 65 },
+      { key: 'loudness', title: 'Loudness Enhancer', desc: 'Makes low-volume videos louder', val: 40 },
+      { key: 'surround', title: '3D Surround', desc: 'Wide cinema-like soundstage', val: 50 }
+    ];
+    const knobsList = document.getElementById('knobs-list');
+    const maxArc = 150.8;
+    knobsMeta.forEach((k) => {
+      const dash = ((k.val / 100) * maxArc).toFixed(1);
+      const card = document.createElement('div');
+      card.className = 'card';
+      card.style.flexDirection = 'row';
+      card.style.alignItems = 'center';
+      card.dataset.knob = k.key;
+      card.dataset.value = k.val;
+      card.innerHTML =
+        '<div style="flex:1;min-width:0;">' +
+          '<div class="route-name">' + k.title + '</div>' +
+          '<div class="knob-desc">' + k.desc + '</div>' +
+          '<div class="step-row"><button class="step-btn knob-dec" type="button">-</button><button class="step-btn knob-inc" type="button">+</button></div>' +
+        '</div>' +
+        '<div class="gauge">' +
+          '<svg viewBox="0 0 80 80">' +
+            '<circle cx="40" cy="40" fill="none" r="32" stroke="#2f2f2f" stroke-dasharray="150.8 201.06" stroke-linecap="round" stroke-width="6"/>' +
+            '<circle class="knob-arc" cx="40" cy="40" fill="none" r="32" stroke="#00f0ff" stroke-dasharray="' + dash + ' 201.06" stroke-linecap="round" stroke-width="6"/>' +
+          '</svg>' +
+          '<div class="gauge-val knob-readout">' + k.val + '%</div>' +
+        '</div>';
+      knobsList.appendChild(card);
+    });
+
+    const presetProfiles = {
+      'Heavy Bass': [6, 4, 0, 2, 3],
+      'Movie & Dialogues': [2, 1, 5, 4, 2],
+      'Gaming Footsteps': [-2, 0, 3, 6, 5],
+      'Vocal Boost': [-1, 1, 6, 4, 2],
+      'Custom': [0, 0, 0, 0, 0]
     };
-    const onMove = (e) => { if (dragging) { updateBandUI(idx, calcDb(e)); setPreset('Custom'); } };
-    const onUp = () => { dragging = false; track.classList.remove('slider-track-active'); window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
-    track.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      dragging = true;
-      track.classList.add('slider-track-active');
-      updateBandUI(idx, calcDb(e));
-      setPreset('Custom');
-      window.addEventListener('pointermove', onMove);
-      window.addEventListener('pointerup', onUp);
-    });
-  });
+    const eqTracks = document.querySelectorAll('.eq-track');
+    const eqVals = document.querySelectorAll('.eq-val');
+    const eqFills = document.querySelectorAll('.eq-fill');
+    const eqThumbs = document.querySelectorAll('.eq-thumb');
 
-  function setPreset(name) {
-    document.getElementById('active-preset-badge').textContent = name;
-    document.querySelectorAll('.preset-chip').forEach((chip) => {
-      const active = chip.dataset.preset === name;
-      chip.className = active
-        ? 'preset-chip shrink-0 px-4 py-2 rounded-full font-label-lg bg-secondary-container text-on-secondary-container cursor-pointer'
-        : 'preset-chip shrink-0 px-4 py-2 rounded-full font-label-lg bg-surface-container text-on-surface-variant cursor-pointer';
-    });
-  }
+    function updateBandUI(idx, db) {
+      const val = Math.max(-12, Math.min(12, Math.round(db)));
+      const pct = Math.max(8, Math.min(92, ((val + 12) / 24) * 100));
+      eqVals[idx].textContent = (val > 0 ? '+' : '') + val + 'dB';
+      eqFills[idx].style.height = pct + '%';
+      eqThumbs[idx].style.bottom = 'calc(' + pct + '% - 10px)';
+      callBridge('setBandLevel', idx, val * 100);
+    }
 
-  document.querySelectorAll('.preset-chip').forEach((chip) => {
-    chip.addEventListener('click', () => {
-      const name = chip.dataset.preset;
+    function setPreset(name) {
+      document.getElementById('active-preset-badge').textContent = name;
+      document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.preset === name));
+    }
+
+    eqTracks.forEach((track, idx) => {
+      let drag = false;
+      const calcDb = (e) => {
+        const r = track.getBoundingClientRect();
+        return Math.round(Math.max(0, Math.min(1, (r.bottom - e.clientY) / r.height)) * 24 - 12);
+      };
+      const onMove = (e) => { if (drag) { updateBandUI(idx, calcDb(e)); setPreset('Custom'); } };
+      const onUp = () => { drag = false; window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      track.addEventListener('pointerdown', (e) => {
+        e.preventDefault(); drag = true;
+        updateBandUI(idx, calcDb(e)); setPreset('Custom');
+        window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+      });
+    });
+
+    document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
+      const name = c.dataset.preset;
       setPreset(name);
       (presetProfiles[name] || [0,0,0,0,0]).forEach((v, i) => updateBandUI(i, v));
+    }));
+    document.getElementById('eq-reset-btn').addEventListener('click', () => {
+      setPreset('Custom');
+      for (let i = 0; i < 5; i++) updateBandUI(i, 0);
     });
-  });
 
-  document.getElementById('eq-reset-btn').addEventListener('click', () => {
-    setPreset('Custom');
-    for (let i = 0; i < 5; i++) updateBandUI(i, 0);
-  });
+    document.querySelectorAll('[data-knob]').forEach((card) => {
+      const type = card.dataset.knob;
+      const setKnob = (val) => {
+        const v = Math.max(0, Math.min(100, Math.round(val)));
+        card.dataset.value = v;
+        card.querySelector('.knob-readout').textContent = v + '%';
+        card.querySelector('.knob-arc').setAttribute('stroke-dasharray', ((v / 100) * maxArc).toFixed(1) + ' 201.06');
+        if (type === 'bass') callBridge('setBassBoost', v * 10);
+        if (type === 'loudness') callBridge('setLoudness', v * 25);
+        if (type === 'surround') callBridge('setVirtualizer', v * 10);
+      };
+      card.querySelector('.knob-dec').addEventListener('click', () => setKnob(Number(card.dataset.value) - 5));
+      card.querySelector('.knob-inc').addEventListener('click', () => setKnob(Number(card.dataset.value) + 5));
+    });
 
-  // Knobs -> AndroidEQ
-  const maxArc = 150.8;
-  document.querySelectorAll('[data-knob]').forEach((card) => {
-    const type = card.dataset.knob;
-    const setKnob = (val) => {
-      const v = Math.max(0, Math.min(100, Math.round(val)));
-      card.dataset.value = v;
-      card.querySelector('.knob-readout').textContent = v + '%';
-      card.querySelector('.knob-arc').setAttribute('stroke-dasharray', ((v / 100) * maxArc).toFixed(1) + ' 201.06');
-      if (type === 'bass') callBridge('setBassBoost', v * 10);
-      if (type === 'loudness') callBridge('setLoudness', v * 25);
-      if (type === 'surround') callBridge('setVirtualizer', v * 10);
+    let eqOn = true;
+    document.getElementById('master-power-btn').addEventListener('click', () => {
+      eqOn = !eqOn;
+      document.getElementById('master-label').textContent = eqOn ? 'Active in Background' : 'Equalizer Paused';
+      document.getElementById('master-switch-track').classList.toggle('off', !eqOn);
+      callBridge('toggleMaster', eqOn);
+    });
+
+    const bSlider = document.getElementById('booster-slider');
+    const setBoost = (v) => {
+      const val = Math.max(100, Math.min(175, Number(v)));
+      bSlider.value = val;
+      document.getElementById('booster-val-display').textContent = val + '%';
+      document.querySelectorAll('.gain-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.gain) === val));
+      callBridge('setLoudness', (val - 100) * 30);
     };
-    card.querySelector('.knob-dec').addEventListener('click', () => setKnob(Number(card.dataset.value) - 5));
-    card.querySelector('.knob-inc').addEventListener('click', () => setKnob(Number(card.dataset.value) + 5));
-  });
+    bSlider.addEventListener('input', (e) => setBoost(e.target.value));
+    document.querySelectorAll('.gain-btn').forEach((b) => b.addEventListener('click', () => setBoost(b.dataset.gain)));
 
-  // Master toggle
-  let eqOn = true;
-  document.getElementById('master-power-btn').addEventListener('click', () => {
-    eqOn = !eqOn;
-    document.getElementById('master-label').textContent = eqOn ? 'Active in Background' : 'Equalizer Paused';
-    document.getElementById('master-switch-track').className = eqOn
-      ? 'w-14 h-8 rounded-full bg-primary-container p-1 flex items-center justify-end'
-      : 'w-14 h-8 rounded-full bg-surface-variant p-1 flex items-center justify-start';
-    callBridge('toggleMaster', eqOn);
-  });
-
-  // Booster
-  const bSlider = document.getElementById('booster-slider');
-  const setBoost = (v) => {
-    const val = Math.max(100, Math.min(175, Number(v)));
-    bSlider.value = val;
-    document.getElementById('booster-val-display').textContent = val + '%';
-    callBridge('setLoudness', (val - 100) * 30);
-  };
-  bSlider.addEventListener('input', (e) => setBoost(e.target.value));
-  document.querySelectorAll('.boost-preset-btn').forEach((btn) => btn.addEventListener('click', () => setBoost(btn.dataset.gain)));
-
-  // Tabs
-  const titles = { equalizer: 'Equalizer', booster: 'Sound & Booster', devices: 'Bluetooth Devices' };
-  document.querySelectorAll('.tab-btn').forEach((btn) => {
-    btn.addEventListener('click', () => {
+    const titles = { equalizer: 'Equalizer', booster: 'Sound & Booster', devices: 'Bluetooth Devices' };
+    document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => {
       const target = btn.dataset.tab;
-      ['equalizer', 'booster', 'devices'].forEach((k) => {
-        const el = document.getElementById('tab-' + k);
-        const active = k === target;
-        el.classList.toggle('hidden', !active);
-        el.classList.toggle('opacity-0', !active);
-        el.classList.toggle('opacity-100', active);
-      });
-      document.querySelectorAll('.tab-btn').forEach((b) => {
-        b.className = b.dataset.tab === target
-          ? 'tab-btn flex flex-col items-center justify-center gap-1 w-20 h-16 text-[#00f0ff] cursor-pointer'
-          : 'tab-btn flex flex-col items-center justify-center gap-1 w-20 h-16 text-[#737373] cursor-pointer';
-      });
+      ['equalizer', 'booster', 'devices'].forEach((k) => document.getElementById('tab-' + k).classList.toggle('hidden', k !== target));
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === target));
       document.getElementById('header-title').textContent = titles[target] || 'Equalizer';
-    });
-  });
+    }));
 
-  // Non-destructive Battery / Device refresh (never wipes EQ UI)
-  function refreshDeviceInfo() {
-    const info = callBridge('getBatteryInfo');
-    if (typeof info === 'string' && info.trim()) {
-      document.getElementById('status-battery-text').textContent = info.trim();
-      document.getElementById('devices-route-info').textContent = info.trim();
-    } else {
-      document.getElementById('devices-route-info').textContent = 'Default Audio Route Active';
+    function refreshDeviceInfo() {
+      const info = callBridge('getBatteryInfo');
+      if (typeof info === 'string' && info.trim()) {
+        document.getElementById('status-battery-text').textContent = info.trim();
+        document.getElementById('devices-route-info').textContent = info.trim();
+      } else {
+        document.getElementById('devices-route-info').textContent = 'Default Audio Route Active';
+      }
     }
-  }
-  document.getElementById('refresh-device-btn').addEventListener('click', refreshDeviceInfo);
-  document.getElementById('header-refresh-btn').addEventListener('click', refreshDeviceInfo);
+    document.getElementById('refresh-device-btn').addEventListener('click', refreshDeviceInfo);
+    document.getElementById('header-refresh-btn').addEventListener('click', refreshDeviceInfo);
 
-  // Initial defaults
-  presetProfiles['Heavy Bass'].forEach((v, i) => updateBandUI(i, v));
-  refreshDeviceInfo();
-})();
-</script></body></html>
+    presetProfiles['Heavy Bass'].forEach((v, i) => updateBandUI(i, v));
+    refreshDeviceInfo();
+  })();
+  </script>
+</body>
+</html>
