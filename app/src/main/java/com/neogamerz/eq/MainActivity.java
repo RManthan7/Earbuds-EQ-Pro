@@ -30,6 +30,8 @@ public class MainActivity extends Activity {
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
+        settings.setUseWideViewPort(true);
+        settings.setLoadWithOverviewMode(true);
 
         webView.addJavascriptInterface(new AudioBridge(), "AndroidEQ");
         webView.setWebViewClient(new WebViewClient());
@@ -111,6 +113,16 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public String getBatteryInfo() {
             return AudioService.getConnectedEarbudsInfo();
+        }
+
+        @JavascriptInterface
+        public void setBalance(float left, float right) {
+            // TODO: AudioService mein L/R balance hook karo
+        }
+
+        @JavascriptInterface
+        public void setChannelMode(String mode) {
+            // TODO: "stereo" | "mono" | "reverse" handle karo
         }
     }
 }
