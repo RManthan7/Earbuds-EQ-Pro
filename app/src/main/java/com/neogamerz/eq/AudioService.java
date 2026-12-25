@@ -72,7 +72,8 @@ public class AudioService extends Service {
 
     private void loadAudioPreferences() {
         try {
-            if (appContext == null) return;
+            if (appContext == null)
+                return;
             SharedPreferences sp = appContext.getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
             leftBalance = sp.getFloat("left_balance", 1.0f);
             rightBalance = sp.getFloat("right_balance", 1.0f);
@@ -82,7 +83,8 @@ public class AudioService extends Service {
     }
 
     private static String sanitizeMode(String mode) {
-        if (mode == null) return "stereo";
+        if (mode == null)
+            return "stereo";
         String clean = mode.trim().toLowerCase();
         if ("mono".equals(clean) || "reverse".equals(clean) || "stereo".equals(clean)) {
             return clean;
