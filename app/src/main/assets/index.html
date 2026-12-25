@@ -110,8 +110,14 @@
 
     .reset-btn {
       border: 1px solid rgba(0, 240, 255, 0.3); background: rgba(0, 240, 255, 0.12);
-      color: var(--cyan); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
+      color: var(--cyan); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
     }
+    .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .sub-btn {
+      border: 1px solid var(--border); background: var(--card-high); color: var(--text);
+      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+    }
+
     .eq-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .eq-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .eq-val { font-size: 12px; font-weight: 700; color: var(--cyan); }
@@ -264,7 +270,14 @@
           <button class="mode-btn" data-mode="mono" type="button">Mono Mix</button>
           <button class="mode-btn" data-mode="reverse" type="button">Reverse (L↔R)</button>
         </div>
-        <div class="note-hint">Saved in app. Real hardware L/R balance & channel swap needs native bridge hooks in AudioService.</div>
+
+        <div class="action-row">
+          <button class="reset-btn" id="pick-test-audio-btn" type="button">Pick MP3 & Test L/R</button>
+          <button class="sub-btn" id="stop-test-audio-btn" type="button">Stop</button>
+          <button class="sub-btn" id="sys-audio-btn" type="button">System Balance</button>
+        </div>
+
+        <div class="note-hint">Live L/R & Mono/Reverse works on picked MP3 test audio. For YouTube/Spotify, use System Balance.</div>
       </section>
 
       <section style="display:flex;flex-direction:column;gap:10px;">
@@ -293,7 +306,10 @@
       <section class="card">
         <span class="route-sub">Active Output</span>
         <div class="route-name" id="devices-route-info">Checking Bluetooth / AUX...</div>
-        <button class="reset-btn" id="refresh-device-btn" type="button" style="width:fit-content;">Refresh Info</button>
+        <div class="action-row">
+          <button class="reset-btn" id="refresh-device-btn" type="button">Refresh Info</button>
+          <button class="sub-btn" id="devices-sys-audio-btn" type="button">System Balance</button>
+        </div>
       </section>
     </div>
   </main>
@@ -420,7 +436,6 @@
       for (let i = 0; i < 5; i++) updateBandUI(i, 0);
     });
 
-    // Left / Right Balance & Channel Modes (with localStorage persistence)
     const leftSlider = document.getElementById('left-slider');
     const rightSlider = document.getElementById('right-slider');
     const leftVal = document.getElementById('left-val');
@@ -457,6 +472,11 @@
     document.querySelectorAll('.mode-btn').forEach((btn) => btn.addEventListener('click', () => {
       routeState.mode = btn.dataset.mode; applyRouteState(true);
     }));
+
+    document.getElementById('pick-test-audio-btn').addEventListener('click', () => callBridge('pickTestAudio'));
+    document.getElementById('stop-test-audio-btn').addEventListener('click', () => callBridge('stopTestAudio'));
+    document.getElementById('sys-audio-btn').addEventListener('click', () => callBridge('openSystemAudioSettings'));
+    document.getElementById('devices-sys-audio-btn').addEventListener('click', () => callBridge('openSystemAudioSettings'));
 
     document.querySelectorAll('[data-knob]').forEach((card) => {
       const type = card.dataset.knob;
