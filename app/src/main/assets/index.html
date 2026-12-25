@@ -17,7 +17,8 @@
       --err: #ffb4ab;
       --border: rgba(132, 148, 149, 0.25);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; scrollbar-width: none; }
+    *::-webkit-scrollbar { display: none; }
     html, body {
       margin: 0;
       padding: 0;
@@ -36,7 +37,7 @@
       top: 0; left: 0; right: 0;
       height: 60px;
       padding: 0 16px;
-      background: rgba(19, 19, 19, 0.92);
+      background: rgba(19, 19, 19, 0.94);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       display: flex;
@@ -130,6 +131,17 @@
     .eq-name { font-size: 11px; text-align: center; line-height: 1.2; }
     .eq-hz { font-size: 10px; color: var(--muted); }
 
+    .bal-box { display: flex; flex-direction: column; gap: 6px; }
+    .bal-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
+    .bal-val { color: var(--cyan); }
+    .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .mode-btn {
+      border: 1px solid var(--border); background: var(--card-high); color: var(--muted);
+      border-radius: 10px; padding: 9px 6px; font-size: 12px; font-weight: 600; cursor: pointer; text-align: center;
+    }
+    .mode-btn.active { background: var(--cyan); color: var(--cyan-dark); border-color: var(--cyan); }
+    .note-hint { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
     .knob-desc { font-size: 12px; color: var(--muted); }
     .step-row { display: flex; gap: 8px; margin-top: 6px; }
     .step-btn {
@@ -143,7 +155,7 @@
       display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--cyan);
     }
 
-    input[type="range"] { width: 100%; accent-color: var(--cyan); }
+    input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
     .gain-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
     .gain-btn {
       border: 1px solid var(--border); background: var(--card-high); color: var(--text);
@@ -213,7 +225,6 @@
       <section style="display:flex;flex-direction:column;gap:8px;">
         <div class="row-between" style="padding:0 4px;">
           <span class="sec-label">Quick Presets</span>
-          <span style="font-size:12px;color:var(--cyan);font-weight:600;" id="active-preset-badge">Heavy Bass</span>
         </div>
         <div class="presets" id="presets-row">
           <button class="chip active" data-preset="Heavy Bass" type="button">Heavy Bass</button>
@@ -230,6 +241,30 @@
           <button class="reset-btn" id="eq-reset-btn" type="button">0dB Center</button>
         </div>
         <div class="eq-grid" id="eq-bands-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="row-between">
+          <span style="font-size:16px;font-weight:600;">L / R Balance & Channels</span>
+          <button class="reset-btn" id="balance-center-btn" type="button">Center 100/100</button>
+        </div>
+
+        <div class="bal-box">
+          <div class="bal-head"><span>Left Earbud</span><span class="bal-val" id="left-val">100%</span></div>
+          <input id="left-slider" type="range" min="0" max="100" step="1" value="100">
+        </div>
+
+        <div class="bal-box">
+          <div class="bal-head"><span>Right Earbud</span><span class="bal-val" id="right-val">100%</span></div>
+          <input id="right-slider" type="range" min="0" max="100" step="1" value="100">
+        </div>
+
+        <div class="mode-grid" id="channel-modes">
+          <button class="mode-btn active" data-mode="stereo" type="button">Normal (Stereo)</button>
+          <button class="mode-btn" data-mode="mono" type="button">Mono Mix</button>
+          <button class="mode-btn" data-mode="reverse" type="button">Reverse (L↔R)</button>
+        </div>
+        <div class="note-hint">Saved in app. Real hardware L/R balance & channel swap needs native bridge hooks in AudioService.</div>
       </section>
 
       <section style="display:flex;flex-direction:column;gap:10px;">
@@ -357,7 +392,6 @@
     }
 
     function setPreset(name) {
-      document.getElementById('active-preset-badge').textContent = name;
       document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.preset === name));
     }
 
@@ -385,6 +419,44 @@
       setPreset('Custom');
       for (let i = 0; i < 5; i++) updateBandUI(i, 0);
     });
+
+    // Left / Right Balance & Channel Modes (with localStorage persistence)
+    const leftSlider = document.getElementById('left-slider');
+    const rightSlider = document.getElementById('right-slider');
+    const leftVal = document.getElementById('left-val');
+    const rightVal = document.getElementById('right-val');
+    const STORAGE_KEY = 'earbuds_eq_audio_route_v1';
+
+    function saveRouteState(state) {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+    function loadRouteState() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null'); } catch (e) { return null; }
+    }
+
+    let routeState = Object.assign({ left: 100, right: 100, mode: 'stereo' }, loadRouteState() || {});
+
+    function applyRouteState(persist) {
+      routeState.left = Math.max(0, Math.min(100, Number(routeState.left) || 0));
+      routeState.right = Math.max(0, Math.min(100, Number(routeState.right) || 0));
+      leftSlider.value = routeState.left;
+      rightSlider.value = routeState.right;
+      leftVal.textContent = routeState.left + '%';
+      rightVal.textContent = routeState.right + '%';
+      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === routeState.mode));
+      callBridge('setBalance', routeState.left / 100, routeState.right / 100);
+      callBridge('setChannelMode', routeState.mode);
+      if (persist) saveRouteState(routeState);
+    }
+
+    leftSlider.addEventListener('input', (e) => { routeState.left = Number(e.target.value); applyRouteState(true); });
+    rightSlider.addEventListener('input', (e) => { routeState.right = Number(e.target.value); applyRouteState(true); });
+    document.getElementById('balance-center-btn').addEventListener('click', () => {
+      routeState.left = 100; routeState.right = 100; applyRouteState(true);
+    });
+    document.querySelectorAll('.mode-btn').forEach((btn) => btn.addEventListener('click', () => {
+      routeState.mode = btn.dataset.mode; applyRouteState(true);
+    }));
 
     document.querySelectorAll('[data-knob]').forEach((card) => {
       const type = card.dataset.knob;
@@ -441,6 +513,7 @@
     document.getElementById('header-refresh-btn').addEventListener('click', refreshDeviceInfo);
 
     presetProfiles['Heavy Bass'].forEach((v, i) => updateBandUI(i, v));
+    applyRouteState(false);
     refreshDeviceInfo();
   })();
   </script>
