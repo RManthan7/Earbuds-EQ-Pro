@@ -110,14 +110,8 @@
 
     .reset-btn {
       border: 1px solid rgba(0, 240, 255, 0.3); background: rgba(0, 240, 255, 0.12);
-      color: var(--cyan); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+      color: var(--cyan); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .action-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-    .sub-btn {
-      border: 1px solid var(--border); background: var(--card-high); color: var(--text);
-      border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
-    }
-
     .eq-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
     .eq-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
     .eq-val { font-size: 12px; font-weight: 700; color: var(--cyan); }
@@ -215,7 +209,7 @@
               </svg>
             </div>
             <div style="min-width:0;">
-              <div class="route-sub" id="status-route-label">Auto Device Preset</div>
+              <div class="route-sub" id="status-route-label">Audio Ready</div>
               <div class="route-name" id="status-device-name">Phone / Earbuds</div>
             </div>
           </div>
@@ -231,7 +225,6 @@
       <section style="display:flex;flex-direction:column;gap:8px;">
         <div class="row-between" style="padding:0 4px;">
           <span class="sec-label">Quick Presets</span>
-          <button class="reset-btn" id="save-device-preset-btn" type="button">Save For Device</button>
         </div>
         <div class="presets" id="presets-row">
           <button class="chip active" data-preset="Heavy Bass" type="button">Heavy Bass</button>
@@ -271,14 +264,7 @@
           <button class="mode-btn" data-mode="mono" type="button">Mono Mix</button>
           <button class="mode-btn" data-mode="reverse" type="button">Reverse (L↔R)</button>
         </div>
-
-        <div class="action-row">
-          <button class="reset-btn" id="pick-test-audio-btn" type="button">Pick MP3 & Test L/R</button>
-          <button class="sub-btn" id="stop-test-audio-btn" type="button">Stop</button>
-          <button class="sub-btn" id="sys-audio-btn" type="button">System Balance</button>
-        </div>
-
-        <div class="note-hint">Presets auto-save per Bluetooth / Wired / Speaker device. Live L/R & Mono/Reverse works on picked MP3 test audio.</div>
+        <div class="note-hint">Quality guard active: gain budget capped at 1500 mB to avoid clipping. Real L/R swap needs native mixer in AudioService.</div>
       </section>
 
       <section style="display:flex;flex-direction:column;gap:10px;">
@@ -291,27 +277,23 @@
       <section class="card">
         <div class="row-between">
           <span style="font-size:16px;font-weight:600;">Master Boost</span>
-          <span style="font-size:18px;font-weight:700;color:var(--cyan);" id="booster-val-display">125%</span>
+          <span style="font-size:18px;font-weight:700;color:var(--cyan);" id="booster-val-display">120%</span>
         </div>
-        <input id="booster-slider" type="range" min="100" max="175" step="1" value="125">
+        <input id="booster-slider" type="range" min="100" max="145" step="1" value="120">
         <div class="gain-grid">
           <button class="gain-btn" data-gain="100" type="button">100%</button>
-          <button class="gain-btn active" data-gain="125" type="button">125%</button>
-          <button class="gain-btn" data-gain="140" type="button">140%</button>
-          <button class="gain-btn max" data-gain="175" type="button">MAX</button>
+          <button class="gain-btn active" data-gain="120" type="button">120%</button>
+          <button class="gain-btn" data-gain="135" type="button">135%</button>
+          <button class="gain-btn max" data-gain="145" type="button">MAX</button>
         </div>
       </section>
     </div>
 
     <div id="tab-devices" class="tab-panel hidden" style="display:flex;flex-direction:column;gap:14px;">
       <section class="card">
-        <span class="route-sub">Active Output & Profile</span>
+        <span class="route-sub">Active Output</span>
         <div class="route-name" id="devices-route-info">Checking Bluetooth / AUX...</div>
-        <div class="note-hint" id="devices-profile-key">Profile key: --</div>
-        <div class="action-row">
-          <button class="reset-btn" id="refresh-device-btn" type="button">Refresh Info</button>
-          <button class="sub-btn" id="devices-sys-audio-btn" type="button">System Balance</button>
-        </div>
+        <button class="reset-btn" id="refresh-device-btn" type="button" style="width:fit-content;">Refresh Info</button>
       </section>
     </div>
   </main>
@@ -351,16 +333,16 @@
       const col = document.createElement('div');
       col.className = 'eq-col';
       col.innerHTML =
-        '<span class="eq-val">0dB</span>' +
-        '<div class="eq-track"><div class="eq-fill" style="height:50%"></div><div class="eq-thumb" style="bottom:calc(50% - 10px)"></div></div>' +
+        '<span class="eq-val">+3dB</span>' +
+        '<div class="eq-track"><div class="eq-fill" style="height:62%"></div><div class="eq-thumb" style="bottom:calc(62% - 10px)"></div></div>' +
         '<span class="eq-name">' + b.name + '</span><span class="eq-hz">' + b.hz + '</span>';
       eqGrid.appendChild(col);
     });
 
     const knobsMeta = [
-      { key: 'bass', title: 'Bass Boost', desc: 'Adds deep thump to music & beats', val: 65 },
-      { key: 'loudness', title: 'Loudness Enhancer', desc: 'Makes low-volume videos louder', val: 40 },
-      { key: 'surround', title: '3D Surround', desc: 'Wide cinema-like soundstage', val: 50 }
+      { key: 'bass', title: 'Bass Boost', desc: 'Safe punch for local drivers', val: 30 },
+      { key: 'loudness', title: 'Loudness Enhancer', desc: 'Shared gain budget with Booster', val: 35 },
+      { key: 'surround', title: '3D Surround', desc: 'Natural stereo width', val: 20 }
     ];
     const knobsList = document.getElementById('knobs-list');
     const maxArc = 150.8;
@@ -388,68 +370,31 @@
       knobsList.appendChild(card);
     });
 
+    // Safe presets (less mud on local earbuds)
     const presetProfiles = {
-      'Heavy Bass': [6, 4, 0, 2, 3],
-      'Movie & Dialogues': [2, 1, 5, 4, 2],
-      'Gaming Footsteps': [-2, 0, 3, 6, 5],
-      'Vocal Boost': [-1, 1, 6, 4, 2],
+      'Heavy Bass': [3, 0, 1, 2, 2],
+      'Movie & Dialogues': [1, 0, 4, 3, 1],
+      'Gaming Footsteps': [-2, -1, 2, 5, 4],
+      'Vocal Boost': [-1, 0, 5, 3, 1],
       'Custom': [0, 0, 0, 0, 0]
     };
     const eqTracks = document.querySelectorAll('.eq-track');
     const eqVals = document.querySelectorAll('.eq-val');
     const eqFills = document.querySelectorAll('.eq-fill');
     const eqThumbs = document.querySelectorAll('.eq-thumb');
-    let currentBandsDb = [6, 4, 0, 2, 3];
-    let activePresetName = 'Heavy Bass';
 
-    function setBandVisualOnly(idx, db) {
+    function updateBandUI(idx, db) {
       const val = Math.max(-12, Math.min(12, Math.round(db)));
-      currentBandsDb[idx] = val;
       const pct = Math.max(8, Math.min(92, ((val + 12) / 24) * 100));
       eqVals[idx].textContent = (val > 0 ? '+' : '') + val + 'dB';
       eqFills[idx].style.height = pct + '%';
       eqThumbs[idx].style.bottom = 'calc(' + pct + '% - 10px)';
-    }
-
-    function updateBandUI(idx, db) {
-      setBandVisualOnly(idx, db);
-      callBridge('setBandLevel', idx, currentBandsDb[idx] * 100);
+      // 0.8x scaling for smoother headroom
+      callBridge('setBandLevel', idx, val * 80);
     }
 
     function setPreset(name) {
-      activePresetName = name;
       document.querySelectorAll('.chip').forEach((c) => c.classList.toggle('active', c.dataset.preset === name));
-    }
-
-    function getKnobVal(key) {
-      const el = document.querySelector('[data-knob="' + key + '"]');
-      return el ? Number(el.dataset.value) || 0 : 0;
-    }
-
-    function setKnobVisual(key, val) {
-      const card = document.querySelector('[data-knob="' + key + '"]');
-      if (!card) return;
-      const v = Math.max(0, Math.min(100, Math.round(val)));
-      card.dataset.value = v;
-      card.querySelector('.knob-readout').textContent = v + '%';
-      card.querySelector('.knob-arc').setAttribute('stroke-dasharray', ((v / 100) * maxArc).toFixed(1) + ' 201.06');
-    }
-
-    function saveCurrentDevicePreset() {
-      const boostVal = Number(document.getElementById('booster-slider').value) || 125;
-      callBridge(
-        'saveDevicePreset',
-        activePresetName,
-        currentBandsDb[0] * 100,
-        currentBandsDb[1] * 100,
-        currentBandsDb[2] * 100,
-        currentBandsDb[3] * 100,
-        currentBandsDb[4] * 100,
-        getKnobVal('bass') * 10,
-        getKnobVal('loudness') * 25,
-        getKnobVal('surround') * 10,
-        boostVal
-      );
     }
 
     eqTracks.forEach((track, idx) => {
@@ -459,11 +404,7 @@
         return Math.round(Math.max(0, Math.min(1, (r.bottom - e.clientY) / r.height)) * 24 - 12);
       };
       const onMove = (e) => { if (drag) { updateBandUI(idx, calcDb(e)); setPreset('Custom'); } };
-      const onUp = () => {
-        if (drag) { drag = false; saveCurrentDevicePreset(); }
-        window.removeEventListener('pointermove', onMove);
-        window.removeEventListener('pointerup', onUp);
-      };
+      const onUp = () => { drag = false; window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
       track.addEventListener('pointerdown', (e) => {
         e.preventDefault(); drag = true;
         updateBandUI(idx, calcDb(e)); setPreset('Custom');
@@ -475,18 +416,25 @@
       const name = c.dataset.preset;
       setPreset(name);
       (presetProfiles[name] || [0,0,0,0,0]).forEach((v, i) => updateBandUI(i, v));
-      saveCurrentDevicePreset();
     }));
     document.getElementById('eq-reset-btn').addEventListener('click', () => {
       setPreset('Custom');
       for (let i = 0; i < 5; i++) updateBandUI(i, 0);
-      saveCurrentDevicePreset();
-    });
-    document.getElementById('save-device-preset-btn').addEventListener('click', () => {
-      saveCurrentDevicePreset();
-      refreshDeviceInfo();
     });
 
+    // Shared gain budget (prevents double-boosting between Loudness knob & Booster slider)
+    const bSlider = document.getElementById('booster-slider');
+    let boosterGain = 120;
+    let loudnessKnobVal = 35;
+
+    function syncLoudnessBudget() {
+      const knobMb = (loudnessKnobVal / 100) * 900; // up to 900 mB
+      const boostMb = Math.max(0, (boosterGain - 100) * 20); // up to 900 mB at 145%
+      const totalMb = Math.min(1500, Math.round(knobMb + boostMb));
+      callBridge('setLoudness', totalMb);
+    }
+
+    // Left / Right Balance & Channel Modes
     const leftSlider = document.getElementById('left-slider');
     const rightSlider = document.getElementById('right-slider');
     const leftVal = document.getElementById('left-val');
@@ -524,23 +472,20 @@
       routeState.mode = btn.dataset.mode; applyRouteState(true);
     }));
 
-    document.getElementById('pick-test-audio-btn').addEventListener('click', () => callBridge('pickTestAudio'));
-    document.getElementById('stop-test-audio-btn').addEventListener('click', () => callBridge('stopTestAudio'));
-    document.getElementById('sys-audio-btn').addEventListener('click', () => callBridge('openSystemAudioSettings'));
-    document.getElementById('devices-sys-audio-btn').addEventListener('click', () => callBridge('openSystemAudioSettings'));
-
     document.querySelectorAll('[data-knob]').forEach((card) => {
       const type = card.dataset.knob;
       const setKnob = (val) => {
         const v = Math.max(0, Math.min(100, Math.round(val)));
-        setKnobVisual(type, v);
-        if (type === 'bass') callBridge('setBassBoost', v * 10);
-        if (type === 'loudness') callBridge('setLoudness', v * 25);
-        if (type === 'surround') callBridge('setVirtualizer', v * 10);
-        saveCurrentDevicePreset();
+        card.dataset.value = v;
+        card.querySelector('.knob-readout').textContent = v + '%';
+        card.querySelector('.knob-arc').setAttribute('stroke-dasharray', ((v / 100) * maxArc).toFixed(1) + ' 201.06');
+        if (type === 'bass') callBridge('setBassBoost', Math.round(v * 7.5));
+        if (type === 'loudness') { loudnessKnobVal = v; syncLoudnessBudget(); }
+        if (type === 'surround') callBridge('setVirtualizer', Math.round(v * 6.5));
       };
       card.querySelector('.knob-dec').addEventListener('click', () => setKnob(Number(card.dataset.value) - 5));
       card.querySelector('.knob-inc').addEventListener('click', () => setKnob(Number(card.dataset.value) + 5));
+      setKnob(Number(card.dataset.value));
     });
 
     let eqOn = true;
@@ -551,17 +496,15 @@
       callBridge('toggleMaster', eqOn);
     });
 
-    const bSlider = document.getElementById('booster-slider');
-    const setBoost = (v, persistPreset) => {
-      const val = Math.max(100, Math.min(175, Number(v)));
-      bSlider.value = val;
-      document.getElementById('booster-val-display').textContent = val + '%';
-      document.querySelectorAll('.gain-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.gain) === val));
-      callBridge('setLoudness', (val - 100) * 30);
-      if (persistPreset) saveCurrentDevicePreset();
+    const setBoost = (v) => {
+      boosterGain = Math.max(100, Math.min(145, Number(v)));
+      bSlider.value = boosterGain;
+      document.getElementById('booster-val-display').textContent = boosterGain + '%';
+      document.querySelectorAll('.gain-btn').forEach((b) => b.classList.toggle('active', Number(b.dataset.gain) === boosterGain));
+      syncLoudnessBudget();
     };
-    bSlider.addEventListener('input', (e) => setBoost(e.target.value, true));
-    document.querySelectorAll('.gain-btn').forEach((b) => b.addEventListener('click', () => setBoost(b.dataset.gain, true)));
+    bSlider.addEventListener('input', (e) => setBoost(e.target.value));
+    document.querySelectorAll('.gain-btn').forEach((b) => b.addEventListener('click', () => setBoost(b.dataset.gain)));
 
     const titles = { equalizer: 'Equalizer', booster: 'Sound & Booster', devices: 'Bluetooth Devices' };
     document.querySelectorAll('.tab-btn').forEach((btn) => btn.addEventListener('click', () => {
@@ -571,29 +514,7 @@
       document.getElementById('header-title').textContent = titles[target] || 'Equalizer';
     }));
 
-    function syncFromDeviceState() {
-      const raw = callBridge('getDeviceStateJson');
-      if (!raw) return;
-      try {
-        const st = JSON.parse(raw);
-        if (Array.isArray(st.bands) && st.bands.length === 5) {
-          st.bands.forEach((mb, i) => setBandVisualOnly(i, Math.round(mb / 100)));
-        }
-        if (st.preset) setPreset(st.preset);
-        if (typeof st.bass === 'number') setKnobVisual('bass', Math.round(st.bass / 10));
-        if (typeof st.loudness === 'number') setKnobVisual('loudness', Math.round(st.loudness / 25));
-        if (typeof st.surround === 'number') setKnobVisual('surround', Math.round(st.surround / 10));
-        if (typeof st.boost === 'number') setBoost(st.boost, false);
-        routeState.left = Math.round((typeof st.left === 'number' ? st.left : 1) * 100);
-        routeState.right = Math.round((typeof st.right === 'number' ? st.right : 1) * 100);
-        if (st.mode) routeState.mode = st.mode;
-        applyRouteState(true);
-        document.getElementById('devices-profile-key').textContent = 'Profile key: ' + (st.key || '--');
-      } catch (e) {}
-    }
-
     function refreshDeviceInfo() {
-      syncFromDeviceState();
       const info = callBridge('getBatteryInfo');
       if (typeof info === 'string' && info.trim()) {
         document.getElementById('status-battery-text').textContent = info.trim();
@@ -605,7 +526,8 @@
     document.getElementById('refresh-device-btn').addEventListener('click', refreshDeviceInfo);
     document.getElementById('header-refresh-btn').addEventListener('click', refreshDeviceInfo);
 
-    presetProfiles['Heavy Bass'].forEach((v, i) => setBandVisualOnly(i, v));
+    presetProfiles['Heavy Bass'].forEach((v, i) => updateBandUI(i, v));
+    setBoost(boosterGain);
     applyRouteState(false);
     refreshDeviceInfo();
   })();
