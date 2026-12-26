@@ -48,6 +48,13 @@
     .hdr-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .hdr-left svg { width: 22px; height: 22px; color: var(--cyan); flex-shrink: 0; }
     .hdr-title { font-size: 18px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hdr-actions { display: flex; align-items: center; gap: 8px; }
+    .ab-btn {
+      height: 34px; padding: 0 11px; border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.35); background: rgba(0, 240, 255, 0.12);
+      color: var(--cyan); font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    .ab-btn.bypass { background: #3a2323; border-color: var(--err); color: var(--err); }
     .hdr-btn {
       width: 38px; height: 38px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--card-high); color: var(--text);
@@ -108,28 +115,29 @@
     }
     .chip.active { background: var(--cyan); color: var(--cyan-dark); border-color: var(--cyan); }
 
+    .mini-actions { display: flex; gap: 8px; flex-wrap: wrap; }
     .reset-btn {
       border: 1px solid rgba(0, 240, 255, 0.3); background: rgba(0, 240, 255, 0.12);
       color: var(--cyan); border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 600; cursor: pointer;
     }
-    .eq-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+    .eq-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; }
     .eq-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
-    .eq-val { font-size: 12px; font-weight: 700; color: var(--cyan); }
+    .eq-val { font-size: 11px; font-weight: 700; color: var(--cyan); }
     .eq-track {
-      position: relative; width: 34px; height: 136px; border-radius: 999px;
+      position: relative; width: 30px; height: 136px; border-radius: 999px;
       background: var(--card-low); border: 1px solid var(--border); touch-action: none; cursor: pointer;
     }
     .eq-fill {
       position: absolute; left: 50%; bottom: 4px; transform: translateX(-50%);
-      width: 8px; border-radius: 999px; background: var(--cyan);
+      width: 7px; border-radius: 999px; background: var(--cyan);
     }
     .eq-thumb {
       position: absolute; left: 50%; transform: translateX(-50%);
-      width: 20px; height: 20px; border-radius: 999px; background: #dbfcff;
+      width: 18px; height: 18px; border-radius: 999px; background: #dbfcff;
       box-shadow: 0 0 10px rgba(0, 240, 255, 0.7); pointer-events: none;
     }
-    .eq-name { font-size: 11px; text-align: center; line-height: 1.2; }
-    .eq-hz { font-size: 10px; color: var(--muted); }
+    .eq-name { font-size: 10px; text-align: center; line-height: 1.2; }
+    .eq-hz { font-size: 9px; color: var(--muted); }
 
     .bal-box { display: flex; flex-direction: column; gap: 6px; }
     .bal-head { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; }
@@ -191,11 +199,14 @@
       </svg>
       <span class="hdr-title" id="header-title">Equalizer</span>
     </div>
-    <button class="hdr-btn" id="header-refresh-btn" type="button" aria-label="Refresh">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
-      </svg>
-    </button>
+    <div class="hdr-actions">
+      <button class="ab-btn" id="ab-compare-btn" type="button">A/B: EQ</button>
+      <button class="hdr-btn" id="header-refresh-btn" type="button" aria-label="Refresh">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+      </button>
+    </div>
   </header>
 
   <main>
@@ -225,22 +236,48 @@
       <section style="display:flex;flex-direction:column;gap:8px;">
         <div class="row-between" style="padding:0 4px;">
           <span class="sec-label">Quick Presets</span>
+          <span style="font-size:11px;color:var(--muted);" id="preset-status-note">Safe Guard ON</span>
         </div>
         <div class="presets" id="presets-row">
-          <button class="chip active" data-preset="Heavy Bass" type="button">Heavy Bass</button>
+          <button class="chip active" data-preset="Extra Bass" type="button">Extra Bass</button>
+          <button class="chip" data-preset="Heavy Bass" type="button">Heavy Bass</button>
+          <button class="chip" data-preset="Sci-Fi & BGM" type="button">Sci-Fi & BGM</button>
+          <button class="chip" data-preset="Cinema Bass" type="button">Cinema Bass</button>
           <button class="chip" data-preset="Movie & Dialogues" type="button">Movie & Dialogues</button>
           <button class="chip" data-preset="Gaming Footsteps" type="button">Gaming Footsteps</button>
           <button class="chip" data-preset="Vocal Boost" type="button">Vocal Boost</button>
+          <button class="chip" data-preset="Acoustic" type="button">Acoustic</button>
           <button class="chip" data-preset="Custom" type="button">Custom</button>
         </div>
       </section>
 
       <section class="card">
         <div class="row-between">
-          <span style="font-size:16px;font-weight:600;">5-Band Equalizer</span>
-          <button class="reset-btn" id="eq-reset-btn" type="button">0dB Center</button>
+          <span style="font-size:16px;font-weight:600;">6-Band Equalizer</span>
+          <div class="mini-actions">
+            <button class="reset-btn" id="save-custom-btn" type="button">Save Custom</button>
+            <button class="reset-btn" id="eq-reset-btn" type="button">0dB Center</button>
+          </div>
         </div>
         <div class="eq-grid" id="eq-bands-grid"></div>
+      </section>
+
+      <section class="card">
+        <div class="row-between">
+          <span style="font-size:16px;font-weight:600;">Tuning & Treble Care</span>
+          <span style="font-size:12px;color:var(--cyan);font-weight:600;" id="treble-care-label">Balanced</span>
+        </div>
+
+        <div class="bal-box">
+          <div class="bal-head"><span>Sub vs Punch Tilt (60Hz / 180Hz)</span><span class="bal-val" id="tilt-val">0dB</span></div>
+          <input id="tilt-slider" type="range" min="-3" max="3" step="1" value="0">
+        </div>
+
+        <div class="mode-grid" id="treble-modes">
+          <button class="mode-btn" data-treble="soft" type="button">Soft (No Harsh)</button>
+          <button class="mode-btn active" data-treble="balanced" type="button">Balanced</button>
+          <button class="mode-btn" data-treble="crisp" type="button">Crisp Detail</button>
+        </div>
       </section>
 
       <section class="card">
@@ -264,7 +301,7 @@
           <button class="mode-btn" data-mode="mono" type="button">Mono Mix</button>
           <button class="mode-btn" data-mode="reverse" type="button">Reverse (L↔R)</button>
         </div>
-        <div class="note-hint">Quality guard active: gain budget capped at 1500 mB to avoid clipping. Real L/R swap needs native mixer in AudioService.</div>
+        <div class="note-hint">6-band UI + 1500 mB gain guard. Standard Android Equalizer maps supported bands; band 6 needs native mixer/DynamicsProcessing.</div>
       </section>
 
       <section style="display:flex;flex-direction:column;gap:10px;">
@@ -322,25 +359,26 @@
     }
 
     const bandsMeta = [
-      { name: 'Bass', hz: '60Hz' },
-      { name: 'Punch', hz: '230Hz' },
-      { name: 'Vocals', hz: '910Hz' },
-      { name: 'Detail', hz: '3.6kHz' },
-      { name: 'Treble', hz: '14kHz' }
+      { name: 'Sub', hz: '60Hz' },
+      { name: 'Punch', hz: '180Hz' },
+      { name: 'Body', hz: '650Hz' },
+      { name: 'Vocals', hz: '1.6kHz' },
+      { name: 'Strings', hz: '4kHz' },
+      { name: 'Air', hz: '12kHz' }
     ];
     const eqGrid = document.getElementById('eq-bands-grid');
     bandsMeta.forEach((b) => {
       const col = document.createElement('div');
       col.className = 'eq-col';
       col.innerHTML =
-        '<span class="eq-val">+3dB</span>' +
-        '<div class="eq-track"><div class="eq-fill" style="height:62%"></div><div class="eq-thumb" style="bottom:calc(62% - 10px)"></div></div>' +
+        '<span class="eq-val">+6dB</span>' +
+        '<div class="eq-track"><div class="eq-fill" style="height:75%"></div><div class="eq-thumb" style="bottom:calc(75% - 9px)"></div></div>' +
         '<span class="eq-name">' + b.name + '</span><span class="eq-hz">' + b.hz + '</span>';
       eqGrid.appendChild(col);
     });
 
     const knobsMeta = [
-      { key: 'bass', title: 'Bass Boost', desc: 'Safe punch for local drivers', val: 30 },
+      { key: 'bass', title: 'Bass Boost', desc: 'Safe punch for local drivers', val: 40 },
       { key: 'loudness', title: 'Loudness Enhancer', desc: 'Shared gain budget with Booster', val: 35 },
       { key: 'surround', title: '3D Surround', desc: 'Natural stereo width', val: 20 }
     ];
@@ -370,27 +408,60 @@
       knobsList.appendChild(card);
     });
 
-    // Safe presets (less mud on local earbuds)
+    const CUSTOM_KEY = 'earbuds_eq_custom_preset_v2';
     const presetProfiles = {
-      'Heavy Bass': [3, 0, 1, 2, 2],
-      'Movie & Dialogues': [1, 0, 4, 3, 1],
-      'Gaming Footsteps': [-2, -1, 2, 5, 4],
-      'Vocal Boost': [-1, 0, 5, 3, 1],
-      'Custom': [0, 0, 0, 0, 0]
+      'Extra Bass': [6, 0, -1, 3, 4, 3],
+      'Heavy Bass': [4, 1, 0, 1, 2, 2],
+      'Sci-Fi & BGM': [4, 2, 0, 2, 4, 3],
+      'Cinema Bass': [5, 2, -1, 2, 2, 1],
+      'Movie & Dialogues': [1, 0, 0, 4, 3, 1],
+      'Gaming Footsteps': [-2, -1, -1, 2, 5, 4],
+      'Vocal Boost': [-1, 0, 1, 5, 3, 1],
+      'Acoustic': [1, 1, 1, 3, 4, 3],
+      'Custom': [0, 0, 0, 0, 0, 0]
     };
+
+    try {
+      const savedCustom = JSON.parse(localStorage.getItem(CUSTOM_KEY) || 'null');
+      if (Array.isArray(savedCustom) && savedCustom.length === 6) {
+        presetProfiles['Custom'] = savedCustom.map((n) => Math.max(-12, Math.min(12, Number(n) || 0)));
+      }
+    } catch (e) {}
+
     const eqTracks = document.querySelectorAll('.eq-track');
     const eqVals = document.querySelectorAll('.eq-val');
     const eqFills = document.querySelectorAll('.eq-fill');
     const eqThumbs = document.querySelectorAll('.eq-thumb');
 
-    function updateBandUI(idx, db) {
-      const val = Math.max(-12, Math.min(12, Math.round(db)));
-      const pct = Math.max(8, Math.min(92, ((val + 12) / 24) * 100));
-      eqVals[idx].textContent = (val > 0 ? '+' : '') + val + 'dB';
-      eqFills[idx].style.height = pct + '%';
-      eqThumbs[idx].style.bottom = 'calc(' + pct + '% - 10px)';
-      // 0.8x scaling for smoother headroom
-      callBridge('setBandLevel', idx, val * 80);
+    let baseBands = [6, 0, -1, 3, 4, 3];
+    let tiltOffset = 0;
+    let trebleMode = 'balanced';
+    let bypassMode = false;
+    let eqOn = true;
+
+    function computeEffectiveBands() {
+      const trebleAdj = trebleMode === 'soft' ? -2 : (trebleMode === 'crisp' ? 2 : 0);
+      return baseBands.map((v, i) => {
+        let out = v;
+        if (i === 0) out += tiltOffset;
+        if (i === 1) out -= Math.round(tiltOffset * 0.5);
+        if (i === 4) out += Math.round(trebleAdj * 0.5);
+        if (i === 5) out += trebleAdj;
+        return Math.max(-12, Math.min(12, out));
+      });
+    }
+
+    function renderBands(applyNative) {
+      const eff = computeEffectiveBands();
+      eff.forEach((val, idx) => {
+        const pct = Math.max(8, Math.min(92, ((val + 12) / 24) * 100));
+        eqVals[idx].textContent = (val > 0 ? '+' : '') + val + 'dB';
+        eqFills[idx].style.height = pct + '%';
+        eqThumbs[idx].style.bottom = 'calc(' + pct + '% - 9px)';
+        if (applyNative) {
+          callBridge('setBandLevel', idx, bypassMode ? 0 : val * 80);
+        }
+      });
     }
 
     function setPreset(name) {
@@ -403,38 +474,83 @@
         const r = track.getBoundingClientRect();
         return Math.round(Math.max(0, Math.min(1, (r.bottom - e.clientY) / r.height)) * 24 - 12);
       };
-      const onMove = (e) => { if (drag) { updateBandUI(idx, calcDb(e)); setPreset('Custom'); } };
-      const onUp = () => { drag = false; window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
+      const onMove = (e) => {
+        if (!drag) return;
+        baseBands[idx] = calcDb(e);
+        setPreset('Custom');
+        renderBands(true);
+      };
+      const onUp = () => {
+        drag = false;
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
       track.addEventListener('pointerdown', (e) => {
-        e.preventDefault(); drag = true;
-        updateBandUI(idx, calcDb(e)); setPreset('Custom');
-        window.addEventListener('pointermove', onMove); window.addEventListener('pointerup', onUp);
+        e.preventDefault();
+        drag = true;
+        baseBands[idx] = calcDb(e);
+        setPreset('Custom');
+        renderBands(true);
+        window.addEventListener('pointermove', onMove);
+        window.addEventListener('pointerup', onUp);
       });
     });
 
     document.querySelectorAll('.chip').forEach((c) => c.addEventListener('click', () => {
       const name = c.dataset.preset;
       setPreset(name);
-      (presetProfiles[name] || [0,0,0,0,0]).forEach((v, i) => updateBandUI(i, v));
+      baseBands = (presetProfiles[name] || [0,0,0,0,0,0]).slice();
+      renderBands(true);
     }));
-    document.getElementById('eq-reset-btn').addEventListener('click', () => {
+
+    document.getElementById('save-custom-btn').addEventListener('click', () => {
+      presetProfiles['Custom'] = computeEffectiveBands().slice();
+      try { localStorage.setItem(CUSTOM_KEY, JSON.stringify(presetProfiles['Custom'])); } catch (e) {}
       setPreset('Custom');
-      for (let i = 0; i < 5; i++) updateBandUI(i, 0);
+      document.getElementById('preset-status-note').textContent = 'Custom Saved';
     });
 
-    // Shared gain budget (prevents double-boosting between Loudness knob & Booster slider)
+    document.getElementById('eq-reset-btn').addEventListener('click', () => {
+      setPreset('Custom');
+      baseBands = [0, 0, 0, 0, 0, 0];
+      tiltOffset = 0;
+      trebleMode = 'balanced';
+      document.getElementById('tilt-slider').value = 0;
+      document.getElementById('tilt-val').textContent = '0dB';
+      document.getElementById('treble-care-label').textContent = 'Balanced';
+      document.querySelectorAll('#treble-modes .mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.treble === 'balanced'));
+      renderBands(true);
+    });
+
+    document.getElementById('tilt-slider').addEventListener('input', (e) => {
+      tiltOffset = Number(e.target.value) || 0;
+      document.getElementById('tilt-val').textContent = (tiltOffset > 0 ? '+' : '') + tiltOffset + 'dB';
+      renderBands(true);
+    });
+
+    document.querySelectorAll('#treble-modes .mode-btn').forEach((btn) => btn.addEventListener('click', () => {
+      trebleMode = btn.dataset.treble;
+      document.querySelectorAll('#treble-modes .mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.treble === trebleMode));
+      document.getElementById('treble-care-label').textContent =
+        trebleMode === 'soft' ? 'Soft' : (trebleMode === 'crisp' ? 'Crisp' : 'Balanced');
+      renderBands(true);
+    }));
+
     const bSlider = document.getElementById('booster-slider');
     let boosterGain = 120;
     let loudnessKnobVal = 35;
 
     function syncLoudnessBudget() {
-      const knobMb = (loudnessKnobVal / 100) * 900; // up to 900 mB
-      const boostMb = Math.max(0, (boosterGain - 100) * 20); // up to 900 mB at 145%
+      if (bypassMode || !eqOn) {
+        callBridge('setLoudness', 0);
+        return;
+      }
+      const knobMb = (loudnessKnobVal / 100) * 900;
+      const boostMb = Math.max(0, (boosterGain - 100) * 20);
       const totalMb = Math.min(1500, Math.round(knobMb + boostMb));
       callBridge('setLoudness', totalMb);
     }
 
-    // Left / Right Balance & Channel Modes
     const leftSlider = document.getElementById('left-slider');
     const rightSlider = document.getElementById('right-slider');
     const leftVal = document.getElementById('left-val');
@@ -457,7 +573,7 @@
       rightSlider.value = routeState.right;
       leftVal.textContent = routeState.left + '%';
       rightVal.textContent = routeState.right + '%';
-      document.querySelectorAll('.mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === routeState.mode));
+      document.querySelectorAll('#channel-modes .mode-btn').forEach((b) => b.classList.toggle('active', b.dataset.mode === routeState.mode));
       callBridge('setBalance', routeState.left / 100, routeState.right / 100);
       callBridge('setChannelMode', routeState.mode);
       if (persist) saveRouteState(routeState);
@@ -468,7 +584,7 @@
     document.getElementById('balance-center-btn').addEventListener('click', () => {
       routeState.left = 100; routeState.right = 100; applyRouteState(true);
     });
-    document.querySelectorAll('.mode-btn').forEach((btn) => btn.addEventListener('click', () => {
+    document.querySelectorAll('#channel-modes .mode-btn').forEach((btn) => btn.addEventListener('click', () => {
       routeState.mode = btn.dataset.mode; applyRouteState(true);
     }));
 
@@ -479,21 +595,37 @@
         card.dataset.value = v;
         card.querySelector('.knob-readout').textContent = v + '%';
         card.querySelector('.knob-arc').setAttribute('stroke-dasharray', ((v / 100) * maxArc).toFixed(1) + ' 201.06');
-        if (type === 'bass') callBridge('setBassBoost', Math.round(v * 7.5));
+        if (type === 'bass') callBridge('setBassBoost', bypassMode ? 0 : Math.round(v * 7.5));
         if (type === 'loudness') { loudnessKnobVal = v; syncLoudnessBudget(); }
-        if (type === 'surround') callBridge('setVirtualizer', Math.round(v * 6.5));
+        if (type === 'surround') callBridge('setVirtualizer', bypassMode ? 0 : Math.round(v * 6.5));
       };
       card.querySelector('.knob-dec').addEventListener('click', () => setKnob(Number(card.dataset.value) - 5));
       card.querySelector('.knob-inc').addEventListener('click', () => setKnob(Number(card.dataset.value) + 5));
       setKnob(Number(card.dataset.value));
     });
 
-    let eqOn = true;
+    const abBtn = document.getElementById('ab-compare-btn');
+    abBtn.addEventListener('click', () => {
+      bypassMode = !bypassMode;
+      abBtn.textContent = bypassMode ? 'A/B: FLAT' : 'A/B: EQ';
+      abBtn.classList.toggle('bypass', bypassMode);
+      renderBands(true);
+      syncLoudnessBudget();
+      const bassVal = Number(document.querySelector('[data-knob="bass"]').dataset.value) || 0;
+      const surrVal = Number(document.querySelector('[data-knob="surround"]').dataset.value) || 0;
+      callBridge('setBassBoost', bypassMode ? 0 : Math.round(bassVal * 7.5));
+      callBridge('setVirtualizer', bypassMode ? 0 : Math.round(surrVal * 6.5));
+    });
+
     document.getElementById('master-power-btn').addEventListener('click', () => {
       eqOn = !eqOn;
       document.getElementById('master-label').textContent = eqOn ? 'Active in Background' : 'Equalizer Paused';
       document.getElementById('master-switch-track').classList.toggle('off', !eqOn);
       callBridge('toggleMaster', eqOn);
+      if (eqOn) {
+        renderBands(true);
+        syncLoudnessBudget();
+      }
     });
 
     const setBoost = (v) => {
@@ -526,7 +658,8 @@
     document.getElementById('refresh-device-btn').addEventListener('click', refreshDeviceInfo);
     document.getElementById('header-refresh-btn').addEventListener('click', refreshDeviceInfo);
 
-    presetProfiles['Heavy Bass'].forEach((v, i) => updateBandUI(i, v));
+    baseBands = presetProfiles['Extra Bass'].slice();
+    renderBands(true);
     setBoost(boosterGain);
     applyRouteState(false);
     refreshDeviceInfo();
