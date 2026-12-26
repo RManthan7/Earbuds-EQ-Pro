@@ -16,7 +16,6 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
-    private static final int REQ_PICK_AUDIO = 42;
     private WebView webView;
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -39,22 +38,6 @@ public class MainActivity extends Activity {
         webView.loadUrl("file:///android_asset/index.html");
 
         setContentView(webView);
-    }
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (requestCode == REQ_PICK_AUDIO && resultCode == RESULT_OK && data != null) {
-            Uri uri = data.getData();
-            if (uri != null) {
-                try {
-                    getContentResolver().takePersistableUriPermission(
-                            uri, Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                } catch (Exception ignored) {
-                }
-                AudioService.playMixedAudio(uri);
-            }
-        }
     }
 
     private void requestAppPermissions() {
@@ -93,38 +76,41 @@ public class MainActivity extends Activity {
     public class AudioBridge {
         @JavascriptInterface
         public void setBandLevel(int bandIndex, int levelMb) {
-            if (bandIndex >= 0 && bandIndex < 5) {
-                AudioService.bandLevelsMb[bandIndex] = levelMb;
-            }
             if (AudioService.equalizer != null) {
                 short bands = AudioService.equalizer.getNumberOfBands();
                 if (bandIndex >= 0 && bandIndex < bands) {
-                    AudioService.equalizer.setBandLevel((short) bandIndex, (short) levelMb);
+                    short[] range = AudioService.equalizer.getBandLevelRange();
+                    int min = range != null ? range[0] : -1200;
+                    int max = range != null ? range[1] : 1200;
+                    int clamped = Math.min(max, Math.max(min, levelMb));
+                    AudioService.equalizer.setBandLevel((short) bandIndex, (short) clamped);
                 }
             }
         }
 
         @JavascriptInterface
         public void setBassBoost(int strength) {
-            AudioService.bassStrength = Math.min(1000, Math.max(0, strength));
             if (AudioService.bassBoost != null && AudioService.bassBoost.getStrengthSupported()) {
-                AudioService.bassBoost.setStrength((short) AudioService.bassStrength);
+                // Safe cap taaki local earbuds rattle/clip na karein
+                int safe = Math.min(750, Math.max(0, strength));
+                AudioService.bassBoost.setStrength((short) safe);
             }
         }
 
         @JavascriptInterface
         public void setLoudness(int gainMb) {
-            AudioService.loudnessGainMb = gainMb;
             if (AudioService.loudnessEnhancer != null) {
-                AudioService.loudnessEnhancer.setTargetGain(gainMb);
+                // Safe gain cap (~15 dB max) taaki distortion kam rahe
+                int safe = Math.min(1500, Math.max(0, gainMb));
+                AudioService.loudnessEnhancer.setTargetGain(safe);
             }
         }
 
         @JavascriptInterface
         public void setVirtualizer(int strength) {
-            AudioService.virtualizerStrength = Math.min(1000, Math.max(0, strength));
             if (AudioService.virtualizer != null && AudioService.virtualizer.getStrengthSupported()) {
-                AudioService.virtualizer.setStrength((short) AudioService.virtualizerStrength);
+                int safe = Math.min(650, Math.max(0, strength));
+                AudioService.virtualizer.setStrength((short) safe);
             }
         }
 
@@ -134,57 +120,19 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public String getBatteryInfo() {
-            return AudioService.getConnectedEarbudsInfo();
-        }
-
-        @JavascriptInterface
-        public String getDeviceStateJson() {
-            return AudioService.getDeviceStateJson();
-        }
-
-        @JavascriptInterface
-        public void saveDevicePreset(
-                String presetName,
-                int b0, int b1, int b2, int b3, int b4,
-                int bass, int loudness, int surround, int boostPct
-        ) {
-            AudioService.savePresetForCurrentDevice(
-                    presetName, b0, b1, b2, b3, b4, bass, loudness, surround, boostPct);
-        }
-
-        @JavascriptInterface
         public void setBalance(float left, float right) {
-            AudioService.setBalance(left, right);
+            // Standard AudioEffect mein direct L/R balance nahi hota;
+            // AudioService mein apna custom mixer/routing ho toh yahin hook karo.
         }
 
         @JavascriptInterface
         public void setChannelMode(String mode) {
-            AudioService.setChannelMode(mode);
+            // "stereo" | "mono" | "reverse" — native routing ke liye placeholder
         }
 
         @JavascriptInterface
-        public void pickTestAudio() {
-            Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
-            intent.addCategory(Intent.CATEGORY_OPENABLE);
-            intent.setType("audio/*");
-            intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION);
-            startActivityForResult(intent, REQ_PICK_AUDIO);
-        }
-
-        @JavascriptInterface
-        public void stopTestAudio() {
-            AudioService.stopMixedAudio();
-        }
-
-        @JavascriptInterface
-        public void openSystemAudioSettings() {
-            try {
-                Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
-                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(i);
-            } catch (Exception ignored) {
-            }
+        public String getBatteryInfo() {
+            return AudioService.getConnectedEarbudsInfo();
         }
     }
 }
